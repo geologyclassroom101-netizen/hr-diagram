@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubble's Law — Galactic Investigation</title>
+<style>
+  :root {
+    --bg: #060a14;
+    --surface: #0e1624;
+    --surface2: #141f33;
+    --border: #2a3f63;
+    --fg: #f0f4ff;
+    --fg2: #b8d0ef;
+    --accent: #5ba3f5;
+    --success: #3ddc84;
+    --danger: #ff6b6b;
+    --gold: #ffd84d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 32px 20px 56px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--fg2);
+    font-size: 1.1rem;
+    margin-bottom: 32px;
+  }
+  .instructions {
+    text-align: center;
+    color: var(--fg);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 740px;
+    margin: 0 auto 28px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+  }
+  .instructions strong {
+    color: var(--gold);
+  }
+  .layout {
+    display: flex;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+  /* ── Input panel ── */
+  .input-panel {
+    flex: 0 0 340px;
+    min-width: 300px;
+  }
+  .input-panel h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--fg2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+  .galaxy-row {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .galaxy-row.correct { border-color: var(--success); }
+  .galaxy-row.incorrect { border-color: var(--danger); }
+  .galaxy-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: #d8ecff;
+  }
+  .fields {
+    display: flex;
+    gap: 10px;
+  }
+  .field {
+    flex: 1;
+  }
+  .field label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--fg2);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    color: var(--fg);
+    font-size: 1rem;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(91,163,245,0.25);
+  }
+  .row-status {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 8px;
+    min-height: 20px;
+  }
+  .row-status.ok  { color: var(--success); }
+  .row-status.err { color: var(--danger); }
+
+  .plot-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .plot-btn:hover { background: #3a88e0; }
+  .plot-btn:focus {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* ── Chart panel ── */
+  .chart-panel {
+    flex: 1;
+    min-width: 300px;
+  }
+  .chart-panel h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--fg2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+  canvas#plot {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    display: block;
+    width: 100%;
+    max-width: 640px;
+  }
+  .download-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 24px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    color: var(--fg2);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .download-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .download-btn:focus {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Secret code ── */
+  .secret-wrap {
+    max-width: 1100px;
+    margin: 32px auto 0;
+    display: none;
+    animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  .secret-box {
+    background: linear-gradient(135deg, #142014, #0a1a0a);
+    border: 3px solid var(--gold);
+    border-radius: 14px;
+    padding: 32px 36px;
+    text-align: center;
+    box-shadow: 0 0 48px rgba(255,216,77,0.2);
+  }
+  .secret-box .congrats {
+    font-size: 1.2rem;
+    color: var(--fg);
+    margin-bottom: 12px;
+  }
+  .secret-box .label {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .secret-code {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-shadow: 0 0 24px rgba(255,216,77,0.6);
+    font-family: 'Courier New', monospace;
+  }
+  .secret-box .instruction {
+    margin-top: 16px;
+    font-size: 1rem;
+    color: var(--fg2);
+    line-height: 1.6;
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+
+  /* progress */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    height: 10px;
+    margin-top: 18px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 10px;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--fg2);
+    margin-top: 6px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<h1>🔭 Galactic Investigation: Recreating Hubble's Graph</h1>
+<p class="subtitle">Enter the distance and redshift you measured in Stellarium for each galaxy.</p>
+<p class="instructions">Enter <strong>distance to 3 decimal places</strong> (e.g. 18.400) and <strong>redshift (z) to 6 decimal places</strong> (e.g. 0.004233). If Stellarium shows a negative redshift, make sure to include the negative sign.</p>
+
+<div class="layout">
+  <!-- Input panel -->
+  <div class="input-panel">
+    <h2>Your Measurements</h2>
+    <div id="galaxyRows"></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 6 plotted</div>
+    <br>
+    <button class="plot-btn" onclick="plotAll()">▶ Plot My Data</button>
+  </div>
+
+  <!-- Chart panel -->
+  <div class="chart-panel">
+    <h2>Hubble Diagram</h2>
+    <canvas id="plot" width="580" height="440"></canvas>
+    <br>
+    <button class="download-btn" onclick="downloadPlot()">⬇ Download My Plot</button>
+  </div>
+</div>
+
+<!-- Secret code -->
+<div class="secret-wrap" id="secretWrap">
+  <div class="secret-box">
+    <div class="congrats">🎉 Excellent work, Cosmic Detective! You've successfully recreated Hubble's graph.</div>
+    <div class="label">Your secret code is:</div>
+    <div class="secret-code">VESTO</div>
+    <div class="instruction">Write down this code — you'll need it for the final quiz. Also save the code and the graph by downloading your plot.</div>
+  </div>
+</div>
+
+<script>
+// ── Galaxy data ──────────────────────────────────────────────
+// Accepted values: distance ± 15%, redshift ± 0.002 (absolute), velocity derived from z
+const GALAXIES = [
+  { name: 'M31',      distMpc: 0.778,  z: -0.001000 },
+  { name: 'M81',      distMpc: 3.620,  z: -0.000140 },
+  { name: 'M87',      distMpc: 18.400, z:  0.004233 },
+  { name: 'M104',     distMpc: 8.980,  z:  0.003642 },
+  { name: 'NGC 1365', distMpc: 18.900, z:  0.005476 },
+  { name: 'NGC 4889', distMpc: 120.000,z:  0.021630 },
+];
+const C = 299792; // km/s
+const DIST_TOL  = 0.20;  // ±20% on distance
+const Z_TOL     = 0.003; // ±0.003 absolute on redshift
+
+// ── Build input rows ─────────────────────────────────────────
+const container = document.getElementById('galaxyRows');
+GALAXIES.forEach((g, i) => {
+  container.innerHTML += `
+  <div class="galaxy-row" id="row-${i}">
+    <div class="galaxy-name">${g.name}</div>
+    <div class="fields">
+      <div class="field">
+        <label>Distance (Mpc)</label>
+        <input type="number" step="any" id="dist-${i}" placeholder="e.g. 16.4">
+      </div>
+      <div class="field">
+        <label>Redshift (z)</label>
+        <input type="number" step="any" id="z-${i}" placeholder="e.g. 0.00436">
+      </div>
+    </div>
+    <div class="row-status" id="status-${i}"></div>
+  </div>`;
+});
+
+// ── State ────────────────────────────────────────────────────
+let plotted = {}; // index → {dist, vel}
+
+// ── Plot all ─────────────────────────────────────────────────
+function plotAll() {
+  let correctCount = 0;
+
+  GALAXIES.forEach((g, i) => {
+    const dVal = parseFloat(document.getElementById(`dist-${i}`).value);
+    const zVal = parseFloat(document.getElementById(`z-${i}`).value);
+    const row  = document.getElementById(`row-${i}`);
+    const status = document.getElementById(`status-${i}`);
+
+    row.classList.remove('correct','incorrect');
+    status.className = 'row-status';
+
+    if (isNaN(dVal) || isNaN(zVal)) {
+      status.textContent = 'Please enter both values.';
+      status.classList.add('err');
+      delete plotted[i];
+      return;
+    }
+
+    const distOk = Math.abs(dVal - g.distMpc) / g.distMpc <= DIST_TOL;
+    // Sign must match for negative redshifts (blueshifted galaxies)
+    const signOk = (g.z < 0) ? (zVal < 0) : (zVal >= 0);
+    const zOk    = signOk && Math.abs(zVal - g.z) <= Z_TOL;
+
+    if (distOk && zOk) {
+      row.classList.add('correct');
+      status.textContent = '✓ Values accepted';
+      status.classList.add('ok');
+      plotted[i] = { dist: dVal, vel: zVal * C };
+      correctCount++;
+    } else {
+      row.classList.add('incorrect');
+      let msg = '✗ ';
+      if (!distOk && !zOk) msg += 'Distance and redshift look off — double-check Stellarium.';
+      else if (!distOk) msg += 'Distance looks off — check Stellarium.';
+      else if (!signOk && g.z < 0) msg += 'Check the sign on your redshift — Stellarium may be showing a negative value.';
+      else if (!signOk && g.z > 0) msg += 'Redshift looks off — check Stellarium.';
+      else msg += 'Redshift looks off — check Stellarium.';
+      status.textContent = msg;
+      status.classList.add('err');
+      delete plotted[i];
+    }
+  });
+
+  // update progress
+  const pct = (correctCount / 6) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${correctCount} / 6 plotted`;
+
+  drawChart();
+
+  if (correctCount === 6) {
+    document.getElementById('secretWrap').style.display = 'block';
+    setTimeout(() => document.getElementById('secretWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  }
+}
+
+// ── Draw chart ───────────────────────────────────────────────
+function drawChart() {
+  const canvas = document.getElementById('plot');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const ML = 82, MR = 30, MT = 30, MB = 68;
+  const PW = W - ML - MR, PH = H - MT - MB;
+
+  // clear
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#131929';
+  ctx.fillRect(0, 0, W, H);
+
+  // axis ranges
+  const xMax = 135;  // Mpc
+  const yMin = -500, yMax = 7000; // km/s
+
+  function px(d)   { return ML + (d / xMax) * PW; }
+  function py(vel) { return MT + PH - ((vel - yMin) / (yMax - yMin)) * PH; }
+
+  // Grid
+  ctx.strokeStyle = 'rgba(80,110,160,0.35)';
+  ctx.lineWidth = 0.75;
+  [0,20,40,60,80,100,120].forEach(d => {
+    const x = px(d);
+    ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, MT+PH); ctx.stroke();
+  });
+  [-500,0,1000,2000,3000,4000,5000,6000,7000].forEach(v => {
+    const y = py(v);
+    ctx.beginPath(); ctx.moveTo(ML, y); ctx.lineTo(ML+PW, y); ctx.stroke();
+  });
+
+  // Zero line
+  ctx.strokeStyle = 'rgba(200,220,255,0.4)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ML, py(0)); ctx.lineTo(ML+PW, py(0)); ctx.stroke();
+
+  // Axes
+  ctx.strokeStyle = '#c0d0e8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ML, MT); ctx.lineTo(ML, MT+PH); ctx.lineTo(ML+PW, MT+PH);
+  ctx.stroke();
+
+  // Tick labels — x
+  ctx.fillStyle = '#b8d0ef';
+  ctx.font = '15px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  [0,20,40,60,80,100,120].forEach(d => {
+    ctx.fillText(d, px(d), MT+PH+22);
+  });
+
+  // Tick labels — y
+  ctx.textAlign = 'right';
+  [-500,0,1000,2000,3000,4000,5000,6000,7000].forEach(v => {
+    ctx.fillText(v.toLocaleString(), ML-10, py(v)+5);
+  });
+
+  // Axis labels
+  ctx.fillStyle = '#f0f4ff';
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Distance from Earth (Mpc)', ML + PW/2, H - 8);
+
+  ctx.save();
+  ctx.translate(16, MT + PH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('Radial Velocity (km/s)', 0, 0);
+  ctx.restore();
+
+  // Best-fit line (if 2+ points)
+  const pts = Object.values(plotted);
+  if (pts.length >= 2) {
+    const n = pts.length;
+    const sumX  = pts.reduce((s,p) => s + p.dist, 0);
+    const sumY  = pts.reduce((s,p) => s + p.vel, 0);
+    const sumXY = pts.reduce((s,p) => s + p.dist * p.vel, 0);
+    const sumX2 = pts.reduce((s,p) => s + p.dist * p.dist, 0);
+    const slope = (n*sumXY - sumX*sumY) / (n*sumX2 - sumX*sumX);
+    const intercept = (sumY - slope*sumX) / n;
+
+    ctx.strokeStyle = 'rgba(74,144,217,0.6)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(intercept));
+    ctx.lineTo(px(xMax), py(slope*xMax + intercept));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Hubble constant label
+    if (pts.length === 6) {
+      ctx.fillStyle = '#7ec8ff';
+      ctx.font = 'bold 15px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`H₀ ≈ ${slope.toFixed(0)} km/s/Mpc`, px(60), py(slope*60 + intercept) - 14);
+    }
+  }
+
+  // Data points
+  const COLORS = ['#9bb8ff','#c8d8ff','#ffe87a','#ffaa44','#ff8866','#ff5a2a'];
+  const gNames = GALAXIES.map(g => g.name);
+  Object.entries(plotted).forEach(([i, p]) => {
+    const x = px(p.dist), y = py(p.vel);
+    ctx.save();
+    ctx.shadowColor = COLORS[i];
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI*2);
+    ctx.fillStyle = COLORS[i];
+    ctx.fill();
+    ctx.restore();
+
+    // Label
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(gNames[i], x+12, y+5);
+  });
+}
+
+// ── Download ─────────────────────────────────────────────────
+function downloadPlot() {
+  const canvas = document.getElementById('plot');
+  const link = document.createElement('a');
+  link.download = 'hubble-diagram.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// Draw empty chart on load
+drawChart();
+</script>
+</body>
+</html>
