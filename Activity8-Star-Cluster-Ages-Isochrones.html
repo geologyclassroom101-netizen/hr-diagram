@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Cluster Ages and Isochrones</title>
+<style>
+:root{
+  --bg:#060a14; --panel:#0e1624; --panel2:#141f33; --line:#2a3f63;
+  --fg:#f0f4ff; --fg2:#b8d0ef; --accent:#5ba3f5; --accent2:#7ec8ff;
+  --ok:#3ddc84; --bad:#ff7b7b; --gold:#ffd84d; --warm:#ff9d4d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{padding-top:28px;padding-bottom:12px}
+.eyebrow{margin:0;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:.85rem}
+h1{font-size:2rem;margin:4px 0 8px;color:#fff;text-wrap:balance}
+h2{font-size:1.5rem;margin:0;color:#fff}
+h3{font-size:1.15rem;margin:18px 0 8px;color:var(--accent2)}
+p{margin:0 0 12px}
+.lead{color:var(--fg2);max-width:760px}
+.note{color:var(--fg2);font-size:.95rem}
+.howto{margin:8px 0 14px;padding-left:1.2rem;color:var(--fg2)}
+.howto li{margin-bottom:4px}
+.namebox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.namebox label{font-weight:700}
+input[type=text],input[type=number],textarea,select{
+  background:var(--panel2);color:var(--fg);border:2px solid var(--line);border-radius:8px;
+  font:inherit;font-size:1rem;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:disabled,textarea:disabled,select:disabled{opacity:.75;border-style:dashed}
+label.inline{display:inline-flex;gap:8px;align-items:flex-start;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin-top:4px;accent-color:var(--accent)}
+nav#nav{position:sticky;top:0;z-index:20;background:rgba(6,10,20,.95);border-bottom:2px solid var(--line);
+  backdrop-filter:blur(6px);padding-top:8px;padding-bottom:8px}
+nav#nav .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--fg);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.95rem;background:var(--panel)}
+nav a:hover{border-color:var(--accent)}
+nav a.done{border-color:var(--ok)}
+nav a.done::after{content:" \2713";color:var(--ok);font-weight:700}
+.progress{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .4s}
+section.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;margin-top:28px;margin-bottom:28px;padding-top:22px;padding-bottom:26px;scroll-margin-top:90px}
+.sec-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.sec-head .num{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#06101f;font-weight:800;font-size:1.4rem;display:grid;place-items:center}
+.sub{color:var(--fg2);margin:0}
+.challenge{background:var(--panel2);border-left:6px solid var(--gold);border-radius:8px;padding:12px 16px;margin:12px 0 18px}
+.phase{border-top:2px solid var(--line);padding-top:14px;margin-top:18px}
+.badge{display:inline-block;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;border-radius:6px;padding:2px 10px;margin-bottom:8px;color:#06101f}
+.b-pred{background:#ffd84d}.b-exp{background:#7ec8ff}.b-rec{background:#3ddc84}.b-expl{background:#ff9d4d}
+.locked{opacity:.4;filter:grayscale(.5)}
+.lockmsg{color:var(--gold);font-weight:600;min-height:1.4em}
+.q{margin:14px 0 4px;font-weight:600}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.row>*{min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.panel{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px}
+button{font:inherit;font-weight:700;font-size:1rem;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--accent);color:#06101f}
+button:hover{filter:brightness(1.12)}
+button.alt{background:var(--panel);color:var(--fg);border:2px solid var(--line)}
+button.alt:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.data{border-collapse:collapse;width:100%;font-size:.95rem;min-width:520px}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.data th{background:var(--panel2);color:var(--fg2)}
+table.data caption{caption-side:top;text-align:left;font-weight:700;padding:4px 0;color:var(--accent2)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.fb{font-weight:700}
+.live{min-height:1.5em;font-weight:600}
+canvas{max-width:100%;height:auto;background:#050912;border:2px solid var(--line);border-radius:10px;display:block}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;color:#06101f;border:2px solid transparent;font-size:1rem}
+.chip.rm{cursor:pointer}
+.chip.rm:hover{border-color:#fff}
+.counts{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin:6px 0}
+.counts .match{color:var(--ok)} .counts .miss{color:var(--bad)}
+.step{border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel2)}
+.step.done{border-color:var(--ok)}
+.step.off{opacity:.45;pointer-events:none}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.src{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px}
+.src.ran{border-color:var(--accent)}
+.src h4{margin:0 0 4px;font-size:1.05rem}
+.src p{font-size:.92rem;color:var(--fg2);margin-bottom:8px}
+.lbar{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:10px;align-items:center;margin:6px 0;font-size:.92rem}
+.track{position:relative;height:22px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px 0 0 5px}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gold)}
+.axis{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:10px;font-size:.8rem;color:var(--fg2)}
+.axis .ticks{position:relative;height:18px}
+.axis .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.check{background:var(--panel2);border:2px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:20px}
+.check h4{margin:0 0 6px;color:var(--fg2);font-size:1rem}
+.check ul{list-style:none;margin:0;padding:0}
+.check li::before{content:"\25CB  ";color:var(--fg2)}
+.check li.ok::before{content:"\2713  ";color:var(--ok);font-weight:700}
+.check li.ok{color:var(--ok)}
+.tl{width:100%}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.fig{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.fig>*{flex:1 1 280px;min-width:0}
+.fig>canvas{flex:0 1 auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1.02rem}
+.kv dt{color:var(--fg2)} .kv dd{margin:0;font-weight:700}
+footer{padding:20px 0 60px;color:var(--fg2);font-size:.9rem}
+@media (max-width:560px){body{font-size:17px}h1{font-size:1.6rem}.lbar,.axis{grid-template-columns:1fr}.axis>div:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button[aria-pressed=true]{background:var(--ok);color:#06101f;border:2px solid #fff}
+button[aria-pressed=false]{background:var(--panel);color:var(--fg);border:2px solid var(--line)}
+button.el{border-left-width:10px}
+.elrow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.readout .panel{padding:10px 14px}
+.readout .big{font-size:1.5rem;font-weight:800;color:#fff;display:block}
+.readout .lab{color:var(--fg2);font-size:.9rem}
+.info{background:var(--panel2);border:3px solid var(--accent);border-radius:10px;padding:10px 14px;margin:10px 0;min-height:3.4em;font-weight:600}
+.cap{margin:14px 0 4px;color:var(--accent2);font-weight:700}
+.bridge{border-left:6px solid var(--accent);background:var(--panel2);border-radius:8px;padding:12px 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.pcell{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.pcell .n{font-size:1.7rem;font-weight:800;color:#fff;display:block;line-height:1.2}
+.pcell .d{font-size:.85rem;color:var(--fg2)}
+.pcell.nu{border-color:var(--gold)}
+.rxcard{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--panel2)}
+.rxcard h4{margin:0 0 4px;font-size:1.1rem;color:#fff}
+.rxcard p{margin:0 0 8px;color:var(--fg2)}
+.rxlog{margin:8px 0 0;padding-left:1.2rem;color:var(--fg2);font-size:.95rem}
+#report{display:none}
+@media print{
+ body{background:#fff!important;color:#000!important;font-size:12pt}
+ body>*:not(#report){display:none!important}
+ #report{display:block!important;color:#000;font-family:Arial,sans-serif;padding:0 8px}
+ #report h1{font-size:20pt;margin:0 0 6px;color:#000}
+ #report h2{font-size:14pt;margin:14px 0 4px;color:#000;border-bottom:2px solid #000}
+ #report p,#report li{margin:0 0 5px;color:#000;font-size:11pt}
+ #report table{border-collapse:collapse;width:100%;font-size:10pt;margin:6px 0}
+ #report th,#report td{border:1px solid #000;padding:3px 6px;text-align:left;color:#000}
+ #report th{background:#ddd}
+ #report h2,#report table{page-break-inside:avoid}
+}
+.pchip{font:inherit;font-weight:700;font-size:1rem;border:2px solid #000;border-radius:999px;padding:6px 14px;color:#06101f;cursor:grab;margin:3px}
+.pchip[aria-pressed]{color:#06101f;border:2px solid #000}
+.pchip[aria-pressed=true]{outline:4px solid #fff;outline-offset:2px}
+.tray{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.obs td,.obs th{vertical-align:middle}
+.obs label{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-weight:700;cursor:pointer}
+.obs input[type=radio]{width:24px;height:24px;accent-color:#ffd84d}
+.rxfb{margin:6px 0 2px;font-weight:700}
+.rxfb:empty{display:none}
+.scroll{overflow-x:auto}
+.rxzones{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:10px 0}
+.zone{border:3px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:120px;background:var(--panel)}
+.zone.over{border-color:var(--accent);background:#10233f}
+.zone h5{margin:0 0 6px;font-size:1rem;color:var(--accent2)}
+.zone .zbtn{font-size:.9rem;padding:4px 10px}
+.rxarrow{display:grid;place-items:center;font-size:2rem;color:var(--gold)}
+.stepper{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:10px 0}
+.stp{flex:1 1 150px;border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel)}
+.stp b{display:block;font-size:1.05rem}.stp span{display:block;font-size:.95rem;color:var(--fg2)}.stp em{display:block;font-style:normal;font-size:.9rem;margin-top:4px;color:var(--fg2)}
+.stp.cur{border-color:var(--accent);background:#10233f}.stp.cur b{color:var(--accent2)}
+.stp.fin{border-color:var(--ok)}.stp.fin b{color:var(--ok)}
+.stpa{align-self:center;font-size:1.6rem;color:var(--accent)}
+.rxdone{border:2px solid var(--ok);border-radius:10px;padding:8px 12px;margin:6px 0;color:var(--ok);font-weight:600}
+.ctabs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.ctabs button{font-size:1.05rem;padding:10px 16px}
+.ctabs button small{display:block;font-weight:600;font-size:.8rem;opacity:.85}
+.ctabs button .lk{color:#06101f}
+.agebar{margin:12px 0 4px}
+.ticks2{position:relative;height:22px;font-size:.85rem;color:var(--fg2);margin:0 10px}
+.ticks2 span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.meter{height:30px;border:2px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;position:relative}
+.meter>div{height:100%;width:0;background:var(--bad);transition:width .15s,background .15s}
+.meter>span{position:absolute;left:10px;top:0;line-height:26px;font-weight:800;color:#fff;text-shadow:0 0 4px #000}
+.agebtns{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:.95rem;color:var(--fg2)}
+.legend i{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.cmpbox{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
+.cmpbox label{display:inline-flex;align-items:center;gap:8px;font-weight:700;border:2px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;background:var(--panel2)}
+.cmpbox input{width:24px;height:24px}
+.ctabs button.cur{outline:4px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <p class="eyebrow">Astronomy &middot; Stars &middot; Star clusters</p>
+  <h1>How Old Is This Star Cluster?</h1>
+  <p class="lead">Every star in a cluster was born at about the same time, but stars of different mass age at different speeds. Massive stars burn through their hydrogen fast and leave the main sequence first. That leaves a clue on the H-R diagram: the older the cluster, the lower the point where its stars peel away from the main sequence. A curve that shows this for one age is called an isochrone. Stars that have died leave something behind too: white dwarfs. Watch for them as the clusters get older.</p>
+  <ol class="howto">
+    <li>Pick a cluster. Its stars are plotted on an H-R diagram.</li>
+    <li>Move the age bar left (younger) or right (older). The gold isochrone changes shape. Stop when the curve runs through the cluster's stars, including the spot where they leave the main sequence.</li>
+    <li>Click "Lock in my age" and repeat for all four clusters. Then compare them.</li>
+  </ol>
+  <div class="toolbar"><button class="alt" id="resetBtn">Clear my data and start over</button></div>
+</header>
+<nav id="nav"><div class="wrap"><div class="chips">
+  <a href="#s1" id="n1">1 &middot; Match each cluster</a><a href="#s2" id="n2">2 &middot; Compare the clusters</a>
+</div></div></nav>
+<main>
+
+<section class="card wrap" id="s1">
+  <div class="sec-head"><div class="num">1</div><div><h2>Match the isochrone to each cluster</h2><p class="sub">Slide the age until the curve fits</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> Find the age of all four clusters. For each one, slide the age bar until the gold isochrone runs through the stars, then lock in your age.</div>
+  <div class="ctabs" id="ctabs" role="group" aria-label="Choose a star cluster"></div>
+  <p id="blurb" class="note"></p>
+  <canvas id="hr" width="860" height="600" role="img" aria-label="H-R diagram of a star cluster with an isochrone"></canvas>
+  <div class="legend"><span><i style="background:#ffd84d"></i>Isochrone for your age</span><span>Each dot is a star, colored by its temperature</span></div>
+
+  <div class="agebar">
+    <label for="age"><strong>Isochrone age: <span id="ageVal"></span></strong></label>
+    <input type="range" id="age" min="-2.0" max="1.15" step="0.005" value="0" aria-describedby="fitTxt">
+    <div class="ticks2" aria-hidden="true"><span style="left:0%;transform:none">10 million</span><span style="left:31.7%">100 million</span><span style="left:63.5%">1 billion</span><span style="left:95.2%;transform:translateX(-85%)">10 billion years</span></div>
+  </div>
+  <div class="toolbar"><button id="lockBtn">Lock in my age for this cluster</button><span class="live" id="lockMsg" aria-live="polite"></span></div>
+  <div class="agebtns">
+    <button class="alt" id="younger">&larr; Younger</button>
+    <button class="alt" id="older">Older &rarr;</button>
+  </div>
+
+  <div class="meter" aria-hidden="true"><div id="fitFill"></div><span id="fitLab">Match: 0%</span></div>
+  <p class="live" id="fitTxt" aria-live="polite"></p>
+
+  <div class="readout">
+    <div class="panel"><span class="lab">Main-sequence turnoff mass</span><span class="big" id="roMass"></span></div>
+    <div class="panel"><span class="lab">Hottest stars still on the main sequence</span><span class="big" id="roClass"></span></div>
+    <div class="panel"><span class="lab">Turnoff temperature</span><span class="big" id="roT"></span></div>
+    <div class="panel"><span class="lab">White dwarfs in this cluster</span><span class="big" id="roWD"></span></div>
+  </div>
+  <p class="note" id="roTxt"></p>
+
+  <div class="table-wrap"><table class="data"><caption>My cluster ages</caption>
+    <thead><tr><th>Cluster</th><th>My age</th><th>Turnoff mass (Suns)</th><th>Hottest main-sequence stars left</th><th>White dwarfs</th><th>Match</th></tr></thead><tbody id="lockB"></tbody></table></div>
+
+</section>
+
+<section class="card wrap" id="s2">
+  <div class="sec-head"><div class="num">2</div><div><h2>Compare the four clusters</h2><p class="sub">Put them on one H-R diagram</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> Turn on the clusters one at a time, from the one you think is youngest to the one you think is oldest. Watch how the point where the stars leave the main sequence moves. You need an age locked in for a cluster to see its isochrone.</div>
+  <div class="cmpbox" id="cmpBox"></div>
+  <canvas id="hr2" width="860" height="600" role="img" aria-label="H-R diagram that overlays the star clusters you turned on"></canvas>
+  <div class="info" id="cmpInfo" aria-live="polite"></div>
+  <h3>White dwarfs counted in each cluster</h3>
+  <p>Each cluster below lists how many of its plotted stars are white dwarfs. The clusters are ordered by the ages you locked in (youngest first). White dwarfs are the leftover cores of stars that have died, so the older a cluster is, the more of them it has collected. The very faintest, coolest white dwarfs in a cluster are its oldest remnants: they have been cooling for a long time, so astronomers can use them to estimate how old the cluster is.</p>
+  <div id="wdBars"></div>
+  <div class="bridge"><strong>The big idea:</strong> the main-sequence turnoff is a clock. A cluster whose turnoff is high and blue still has massive, short-lived stars, so it is young. A cluster whose turnoff is low and red has lost everything but its low-mass, long-lived stars, so it is old.</div>
+</section>
+
+</main>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY='hrClusterIso8';
+let S={cur:0,ls:[0,0,0,0],lock:[null,null,null,null],lockFit:[0,0,0,0],cmp:[false,false,false,false],allOn:false,lo:false,hi:false,good:[false,false,false,false],name:''},storageOK=true;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){storageOK=false;}
+const save=()=>{if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storageOK=false;}};
+function cv(id){const c=document.getElementById(id),dpr=Math.min(2,window.devicePixelRatio||1),w=+c.getAttribute('width'),h=+c.getAttribute('height');if(!c.dataset.ready){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.maxWidth='100%';c.style.height='auto';c.dataset.ready='1';}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.setLineDash([]);return {c:c,x:x,w:w,h:h};}
+
+/* ---------- simple star model (teaching version) ---------- */
+const LM=m=>m<0.43?0.23*Math.pow(m,2.3):m<2?Math.pow(m,4):1.4*Math.pow(m,3.5);
+const RM=m=>m>=1?Math.pow(m,0.8):Math.pow(m,0.9);
+const TM=m=>5772*Math.pow(LM(m)/Math.pow(RM(m),2),0.25);
+const mto=a=>Math.max(0.37,Math.min(30,Math.pow(10/a,0.4)));   /* main-sequence lifetime = 10 Gyr x (M/Sun)^-2.5 */
+const MMIN=0.35;
+function isoPts(a){
+  const mt=mto(a),pts=[],n=70;
+  for(let i=0;i<=n;i++){const m=MMIN*Math.pow(mt/MMIN,i/n);pts.push([Math.log10(TM(m)),Math.log10(LM(m))]);}
+  const ito=pts.length-1,t0=pts[ito][0],l0=pts[ito][1],k=Math.max(0,Math.min(1,(mt-1.2)/1.5));
+  const tb=3.695-0.07*k,lb=l0+0.38-0.2*k;
+  for(let i=1;i<=12;i++){const s=i/12;pts.push([t0+(tb-t0)*s,l0+(lb-l0)*Math.pow(s,0.6)]);}
+  const tt=3.54,lt=Math.min(5,Math.max(3.3,l0+1.2));
+  for(let i=1;i<=30;i++){const s=i/30;pts.push([tb+(tt-tb)*s,lb+(lt-lb)*s]);}
+  const wd=[];if(mt<8){for(let i=0;i<=40;i++){const m=mt*Math.pow(8/mt,i/40),tc=Math.max(0.003,a-10*Math.pow(m,-2.5)),ll=-3.8-0.8*Math.log10(tc);wd.push([Math.log10(5772*Math.pow(Math.pow(10,ll)/1.44e-4,0.25)),ll]);}}
+  return {pts:pts,ito:ito,mt:mt,k:k,gap:k>0.4,wd:wd};
+}
+const SC=T=>T>=30000?'O':T>=10000?'B':T>=7500?'A':T>=6000?'F':T>=5200?'G':T>=3700?'K':'M';
+const STOPS=[[2500,[255,106,61]],[3500,[255,154,74]],[4500,[255,194,122]],[5800,[255,240,176]],[7500,[245,243,255]],[10000,[207,224,255]],[20000,[168,196,255]],[40000,[146,180,255]]];
+function tcol(T){const l=Math.log10(T);if(T<=STOPS[0][0])return 'rgb('+STOPS[0][1]+')';for(let i=1;i<STOPS.length;i++){if(T<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],f=(l-Math.log10(a[0]))/(Math.log10(b[0])-Math.log10(a[0]));return 'rgb('+a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*f)).join(',')+')';}}return 'rgb('+STOPS[STOPS.length-1][1]+')';}
+
+/* ---------- drawing geometry ---------- */
+const W=860,H=600,ML=84,MR=36,MT=46,MB=72,PW=W-ML-MR,PH=H-MT-MB,LT0=4.4,LT1=3.48,LL0=4.6,LL1=-4.9;
+const BND=[50000,30000,10000,7500,6000,5200,3700,2500],px=lt=>{const T=Math.pow(10,lt);let i=0;while(i<6&&T<BND[i+1])i++;const a=Math.log10(BND[i]),b=Math.log10(BND[i+1]);return ML+(i+(a-lt)/(a-b))*PW/7;},py=ll=>MT+(LL0-ll)/(LL0-LL1)*PH;
+const inPlot=(x,y)=>x>=ML&&x<=ML+PW&&y>=MT&&y<=MT+PH;
+
+/* ---------- the four clusters ---------- */
+const CL=[
+ {name:'Pleiades',age:0.10,nms:115,npost:0,seed:11,col:'#ff7ac8',blurb:'The Pleiades (the Seven Sisters) is an open cluster in Taurus. Its brightest stars are surrounded by faint bluish nebulosity.'},
+ {name:'Hyades',age:0.65,nms:105,npost:6,seed:23,col:'#7ec8ff',blurb:'The Hyades is the nearest open cluster to us, in Taurus. Its stars form the V-shaped face of the Bull.'},
+ {name:'M67',age:4.0,nms:95,npost:14,seed:37,col:'#3ddc84',blurb:'M67 is a rich open cluster in the constellation Cancer. It is one of the oldest open clusters we know.'},
+ {name:'47 Tucanae',age:12.0,nms:95,npost:18,seed:51,col:'#ffb347',blurb:'47 Tucanae is a globular cluster, a dense ball of hundreds of thousands of stars in the southern constellation Tucana.'}
+];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function dense(arr,step){const out=[arr[0]];for(let i=1;i<arr.length;i++){const a=arr[i-1],b=arr[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/step));for(let j=1;j<=n;j++)out.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}return out;}
+CL.forEach(c=>{
+  const r=mulberry(c.seed),iso=isoPts(c.age),mt=iso.mt,st=[];
+  for(let i=0;i<c.nms;i++){const u=Math.pow(r(),1.25),m=MMIN*Math.pow(mt/MMIN,u);st.push([Math.log10(TM(m))+0.006*gauss(r),Math.log10(LM(m))+0.05*gauss(r)]);}
+  let nwd=0;if(mt<8){const q=Math.pow(MMIN,-1.35),a1=Math.pow(mt,-1.35),b1=Math.pow(8,-1.35);nwd=Math.round(c.nms*(a1-b1)/(q-a1));}
+  c.nWD=nwd;const wdl=[];for(let i=0;i<nwd;i++){const u=r(),m=Math.pow((1-u)*Math.pow(mt,-1.35)+u*Math.pow(8,-1.35),-1/1.35),tc=Math.max(0.003,c.age-10*Math.pow(m,-2.5)),ll=-3.8-0.8*Math.log10(tc)+0.06*gauss(r),lt=Math.log10(5772*Math.pow(Math.pow(10,ll)/1.44e-4,0.25))+0.01*gauss(r);wdl.push([lt,ll]);}
+  const from=iso.gap?iso.ito+13:iso.ito+1,path=iso.pts.slice(from),cum=[0];
+  for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot((path[i][0]-path[i-1][0])*640,(path[i][1]-path[i-1][1])*70));
+  for(let i=0;i<c.npost;i++){const t=r()*cum[cum.length-1];let j=1;while(j<cum.length-1&&cum[j]<t)j++;const f=(t-cum[j-1])/(cum[j]-cum[j-1]||1);
+    st.push([path[j-1][0]+(path[j][0]-path[j-1][0])*f+0.01*gauss(r),path[j-1][1]+(path[j][1]-path[j-1][1])*f+0.06*gauss(r)]);}
+  c.stars=st.map(s=>({lt:s[0],ll:s[1],T:Math.pow(10,s[0]),L:Math.pow(10,s[1]),x:px(s[0]),y:py(s[1])})).concat(wdl.map(s=>({wd:true,lt:s[0],ll:s[1],T:Math.pow(10,s[0]),L:Math.pow(10,s[1]),x:px(s[0]),y:py(s[1])})));
+  
+});
+
+/* ---------- match score ---------- */
+function curves(iso,hasPost,hasWD){const P=iso.pts.map(p=>[px(p[0]),py(p[1])]),W2=iso.wd.map(p=>[px(p[0]),py(p[1])]);let vis=P.slice(0,iso.ito+1);if(hasPost)vis=vis.concat(P.slice(iso.gap?iso.ito+13:iso.ito+1));let all=dense(P,2),dv=dense(vis,3);if(W2.length>1){all=all.concat(dense(W2,2));if(hasWD)dv=dv.concat(dense(W2,3));}return {all:all,vis:dv};}
+function hdist(src,dst){let h=0;for(let i=0;i<src.length;i++){let md=1e9;const sx=src[i][0],sy=src[i][1];for(let j=0;j<dst.length;j++){const dx=sx-dst[j][0],dy=sy-dst[j][1],d=dx*dx+dy*dy;if(d<md)md=d;}if(md>h)h=md;}return Math.sqrt(h);}
+function fitOf(ci,a){
+  const cl=CL[ci];if(!cl.tc)cl.tc=curves(isoPts(cl.age),cl.npost>0,cl.nWD>=5);
+  const c=curves(isoPts(a),cl.npost>0,cl.nWD>=5),H=Math.max(hdist(cl.tc.vis,c.all),hdist(c.vis,cl.tc.all));
+  return Math.max(0,Math.min(100,Math.round(100*(1-(H-HOFF)/(cl.nWD>=5||cl.npost>0?HSC:HSC/2)))));
+}
+let HOFF=3,HSC=100;
+const GOOD=85,CLOSE=65;
+
+/* ---------- text helpers ---------- */
+function ageText(a){if(a<1){const m=a*1000;return (m<10?m.toFixed(1):m<100?String(Math.round(m/5)*5):String(Math.round(m/10)*10))+' million years';}return a.toFixed(1)+' billion years';}
+const fmt=x=>x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(0):x>=1?x.toFixed(1):x.toFixed(2);
+
+/* ---------- drawing ---------- */
+function base(x){
+  x.fillStyle='#050912';x.fillRect(0,0,W,H);
+  x.strokeStyle='#1d2c47';x.lineWidth=1;x.font='15px Segoe UI,Arial,sans-serif';x.textBaseline='middle';
+  for(let k=-4;k<=4;k++){const y=py(k);if(y<MT-1||y>MT+PH+1)continue;x.beginPath();x.moveTo(ML,y);x.lineTo(ML+PW,y);x.stroke();x.fillStyle='#cfe0ff';x.textAlign='right';x.fillText(k===-4?'0.0001':k===-3?'0.001':k===-2?'0.01':k===-1?'0.1':k===0?'1':k===1?'10':k===2?'100':k===3?'1,000':k===4?'10,000':'100,000',ML-8,y);}
+  [30000,10000,7500,6000,5200,3700].forEach(T=>{const xx=px(Math.log10(T));x.beginPath();x.moveTo(xx,MT);x.lineTo(xx,MT+PH);x.stroke();x.fillStyle='#cfe0ff';x.textAlign='center';x.fillText(T.toLocaleString(),xx,MT+PH+16);});
+  x.strokeStyle='#5b78a8';x.lineWidth=2;x.strokeRect(ML,MT,PW,PH);
+  x.fillStyle='#fff';x.font='bold 16px Segoe UI,Arial,sans-serif';x.textAlign='center';x.fillText('Surface temperature (K) and spectral class: hotter on the left',ML+PW/2,H-18);
+  x.save();x.translate(20,MT+PH/2);x.rotate(-Math.PI/2);x.fillText('Luminosity (Sun = 1)',0,0);x.restore();
+  const cls=['O','B','A','F','G','K','M'],cT=[40000,17000,8700,6700,5600,4400,3100];
+  x.font='bold 17px Segoe UI,Arial,sans-serif';cls.forEach((c,i)=>{const a=ML+i*PW/7;x.strokeStyle='#5b78a8';x.lineWidth=1;x.beginPath();x.moveTo(a,MT-30);x.lineTo(a,MT);x.stroke();x.fillStyle=tcol(cT[i]);x.textAlign='center';x.fillText(c,a+PW/14,MT-16);});
+  x.fillStyle='#cfe0ff';x.font='13px Segoe UI,Arial,sans-serif';x.textAlign='left';x.fillText('Spectral class',ML+2,MT-36);
+  x.fillStyle='#8fb0e0';x.font='italic 14px Segoe UI,Arial,sans-serif';x.textAlign='left';x.fillText('White dwarfs',px(4.2),py(4*(4.2-3.761)-3.842)-20);
+  const sx=px(Math.log10(5772)),sy=py(0);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(sx,sy,9,0,7);x.stroke();x.fillStyle='#fff';x.font='bold 14px Segoe UI,Arial,sans-serif';x.textAlign='left';x.fillText('Sun',sx+13,sy+1);
+}
+function stars(x,ci,ring){CL[ci].stars.forEach(s=>{if(!inPlot(s.x,s.y))return;x.beginPath();x.arc(s.x,s.y,ring?4:5,0,7);x.fillStyle=tcol(s.T);x.fill();x.lineWidth=ring?2:1.2;x.strokeStyle=ring?CL[ci].col:'rgba(0,0,0,.75)';x.stroke();});}
+function curve(x,a,col,label,phase){
+  const iso=isoPts(a),P=iso.pts.map(p=>[px(p[0]),py(p[1])]);
+  const seg=(i0,i1,z,dash)=>{x.strokeStyle=z[0];x.lineWidth=z[1];x.lineJoin='round';x.lineCap='round';x.setLineDash(dash||[]);x.beginPath();let on=false;for(let i=i0;i<=i1&&i<P.length;i++){const p=P[i];if(!inPlot(p[0],p[1])){on=false;continue;}if(!on){x.moveTo(p[0],p[1]);on=true;}else x.lineTo(p[0],p[1]);}x.stroke();x.setLineDash([]);};
+  if(phase!==2&&iso.wd.length>1){const W2=iso.wd.map(p=>[px(p[0]),py(p[1])]);[['#000',5],[col,2]].forEach(z=>{x.strokeStyle=z[0];x.lineWidth=z[1];x.setLineDash([2,6]);x.lineCap='round';x.beginPath();let on=false;W2.forEach(q=>{if(!inPlot(q[0],q[1])){on=false;return;}if(!on){x.moveTo(q[0],q[1]);on=true;}else x.lineTo(q[0],q[1]);});x.stroke();x.setLineDash([]);});}
+  if(phase!==2){const g0=iso.ito,g1=iso.ito+12;
+    [['#000',8],[col,3.5]].forEach(z=>{if(iso.gap){seg(0,g0,z);seg(g0,g1,z[0]==='#000'?['#000',5]:[col,2.5],[7,7]);seg(g1,P.length-1,z);}else seg(0,P.length-1,z);});}
+  const t=P[iso.ito];if(phase!==1&&inPlot(t[0],t[1])){x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([5,4]);x.beginPath();x.arc(t[0],t[1],13,0,7);x.stroke();x.setLineDash([]);
+    const tx=Math.min(t[0]+20,ML+PW-170);x.fillStyle='#000';x.fillRect(tx-4,t[1]-34,(label?label.length*8.2+10:150),22);x.fillStyle='#fff';x.font='bold 14px Segoe UI,Arial,sans-serif';x.textAlign='left';x.fillText(label||'Main-sequence turnoff',tx,t[1]-23);}
+}
+
+/* ---------- Part 1 ---------- */
+const age=()=>Math.pow(10,S.ls[S.cur]);
+function drawMain(){
+  const g=cv('hr'),x=g.x,a=age(),ci=S.cur;base(x);curve(x,a,'#ffd84d',null,1);stars(x,ci,false);curve(x,a,'#ffd84d',null,2);
+  g.c.setAttribute('aria-label','H-R diagram of '+CL[ci].name+' with an isochrone for '+ageText(a));
+}
+function updMain(){
+  const a=age(),ci=S.cur,iso=isoPts(a),fit=fitOf(ci,a),Tt=Math.pow(10,iso.pts[iso.ito][0]);
+  $('#ageVal').textContent=ageText(a);$('#age').value=S.ls[ci];$('#age').setAttribute('aria-valuetext',ageText(a));
+  $('#fitFill').style.width=fit+'%';$('#fitFill').style.background=fit>=GOOD?'var(--ok)':fit>=CLOSE?'var(--gold)':'var(--bad)';$('#fitLab').textContent='Match: '+fit+'%';
+  $('#fitTxt').innerHTML=fit>=GOOD?'<span class="ok">Excellent match. The curve runs through the stars and bends away from the main sequence where they do.</span>':fit>=CLOSE?'<span class="gold">Close. Nudge the bar a little and watch what happens to the match.</span>':'<span class="bad">Not a good match yet. Look for where the stars leave the straight main sequence, then move the bar until the curve bends there.</span>';
+  if(fit>=GOOD)S.good[ci]=true;
+  $('#roMass').textContent=iso.mt.toFixed(2)+' Suns';$('#roClass').textContent='Class '+SC(Tt);$('#roT').textContent=Math.round(Tt/10)*10>=1000?(Math.round(Tt/10)*10).toLocaleString()+' K':Math.round(Tt)+' K';
+  $('#roWD').textContent=CL[ci].nWD+' (of '+CL[ci].stars.length+' stars)';
+  $('#roTxt').textContent='At this age, stars heavier than about '+iso.mt.toFixed(2)+' Suns have already used up the hydrogen in their cores and left the main sequence. Lighter stars are still on it. The faint dots in the lower left are white dwarfs: the leftover cores of stars that have already died.';
+  $$('#ctabs button').forEach((b,i)=>{b.classList.toggle('cur',i===ci);b.setAttribute('aria-pressed',i===ci?'true':'false');});
+  $('#blurb').textContent=CL[ci].blurb;
+  S.lo=S.lo||S.ls[ci]<=-1.8;S.hi=S.hi||S.ls[ci]>=1.0;
+  drawMain();updTable();updChecks();save();
+}
+function lockRow(i){const a=S.lock[i];if(a==null)return '<tr><td><strong>'+CL[i].name+'</strong></td><td colspan="5">Not locked in yet</td></tr>';const iso=isoPts(a),T=Math.pow(10,iso.pts[iso.ito][0]);return '<tr><td><strong>'+CL[i].name+'</strong></td><td>'+ageText(a)+'</td><td>'+iso.mt.toFixed(2)+'</td><td>Class '+SC(T)+' ('+Math.round(T/10)*10+' K)</td><td>'+CL[i].nWD+'</td><td>'+S.lockFit[i]+'%</td></tr>';}
+function updTable(){$('#lockB').innerHTML=CL.map((c,i)=>lockRow(i)).join('');$$('#ctabs button').forEach((b,i)=>{b.querySelector('small').textContent=S.lock[i]!=null?'locked: '+ageText(S.lock[i]):'not locked yet';});}
+function buildTabs(){$('#ctabs').innerHTML=CL.map((c,i)=>'<button class="alt" data-c="'+i+'" aria-pressed="false" style="border-left:10px solid '+c.col+'">'+c.name+'<small></small></button>').join('');$$('#ctabs button').forEach(b=>b.addEventListener('click',()=>{S.cur=+b.dataset.c;$('#lockMsg').textContent='';updMain();}));}
+let pend=false;$('#age').addEventListener('input',e=>{S.ls[S.cur]=+e.target.value;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;updMain();});});
+const nudge=d=>{S.ls[S.cur]=Math.max(-2.0,Math.min(1.15,Math.round((S.ls[S.cur]+d)*1000)/1000));updMain();};
+$('#younger').addEventListener('click',()=>nudge(-0.02));$('#older').addEventListener('click',()=>nudge(0.02));
+$('#lockBtn').addEventListener('click',()=>{const a=age(),f=fitOf(S.cur,a);S.lock[S.cur]=a;S.lockFit[S.cur]=f;$('#lockMsg').innerHTML=f>=CLOSE?'<span class="ok">Locked in: '+ageText(a)+'.</span>':'<span class="gold">Locked in '+ageText(a)+', but the match is only '+f+'%. You can move the bar and lock in again.</span>';updMain();drawCmp();});
+/* ---------- Part 2 ---------- */
+function buildCmp(){$('#cmpBox').innerHTML=CL.map((c,i)=>'<label style="border-color:'+c.col+'"><input type="checkbox" data-i="'+i+'"'+(S.cmp[i]?' checked':'')+'> '+c.name+'</label>').join('');$$('#cmpBox input').forEach(b=>b.addEventListener('change',()=>{S.cmp[+b.dataset.i]=b.checked;if(S.cmp.every(Boolean))S.allOn=true;drawCmp();updChecks();save();}));}
+function drawCmp(){
+  const g=cv('hr2'),x=g.x;base(x);const lines=[];
+  CL.forEach((c,i)=>{if(!S.cmp[i])return;if(S.lock[i]!=null)curve(x,S.lock[i],c.col,c.name+' turnoff',1);stars(x,i,true);if(S.lock[i]!=null){curve(x,S.lock[i],c.col,c.name+' turnoff',2);const iso=isoPts(S.lock[i]);lines.push(c.name+': your age '+ageText(S.lock[i])+', turnoff at about '+Math.round(Math.pow(10,iso.pts[iso.ito][0])/10)*10+' K.');}else lines.push(c.name+': lock in an age in Part 1 to see its isochrone.');});
+  $('#cmpInfo').innerHTML=lines.length?lines.join('<br>'):'Turn on a cluster above to plot it.';
+  const ord=CL.map((c,i)=>i).sort((p,q)=>(S.lock[p]==null?99:S.lock[p])-(S.lock[q]==null?99:S.lock[q])),mx=Math.max.apply(null,CL.map(c=>c.nWD));
+  $('#wdBars').innerHTML=ord.map(i=>'<div class="lbar"><span><strong>'+CL[i].name+'</strong>'+(S.lock[i]!=null?' ('+ageText(S.lock[i])+')':' (age not locked in)')+'</span><div class="track"><div class="fill" style="width:'+Math.max(2,CL[i].nWD/mx*100)+'%;background:'+CL[i].col+'"></div><span style="position:absolute;left:8px;top:0;line-height:22px;font-weight:800;color:#06101f;mix-blend-mode:normal;text-shadow:0 0 3px #fff">'+CL[i].nWD+' white dwarf'+(CL[i].nWD===1?'':'s')+'</span></div></div>').join('');
+}
+
+/* ---------- checks and nav ---------- */
+function setOK(id,c){const e=document.getElementById(id);if(e)e.classList.toggle('ok',!!c);return !!c;}
+function updChecks(){
+  const all=S.lock.every(v=>v!=null);
+  
+  $('#n1').classList.toggle('done',!!all);$('#n2').classList.toggle('done',!!(S.allOn&&all));
+}
+
+/* ---------- reset and start ---------- */
+let armed=false;$('#resetBtn').addEventListener('click',e=>{const b=e.target;if(!armed){armed=true;b.textContent='Click again to erase everything';setTimeout(()=>{armed=false;b.textContent='Clear my data and start over';},4000);return;}try{localStorage.removeItem(KEY);}catch(x){}location.reload();});
+buildTabs();buildCmp();updMain();drawCmp();
+window.__hr={fitOf:fitOf,CL:CL,isoPts:isoPts,set:(a,b)=>{HOFF=a;HSC=b;}};
+})();
+</script>
+</body>
+</html>
