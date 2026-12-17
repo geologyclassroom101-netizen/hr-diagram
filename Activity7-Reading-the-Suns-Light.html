@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the Sun's Light</title>
+<style>
+:root{
+  --bg:#060a14; --panel:#0e1624; --panel2:#141f33; --line:#2a3f63;
+  --fg:#f0f4ff; --fg2:#b8d0ef; --accent:#5ba3f5; --accent2:#7ec8ff;
+  --ok:#3ddc84; --bad:#ff7b7b; --gold:#ffd84d; --warm:#ff9d4d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{padding-top:28px;padding-bottom:12px}
+.eyebrow{margin:0;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:.85rem}
+h1{font-size:2rem;margin:4px 0 8px;color:#fff;text-wrap:balance}
+h2{font-size:1.5rem;margin:0;color:#fff}
+h3{font-size:1.15rem;margin:18px 0 8px;color:var(--accent2)}
+p{margin:0 0 12px}
+.lead{color:var(--fg2);max-width:760px}
+.note{color:var(--fg2);font-size:.95rem}
+.howto{margin:8px 0 14px;padding-left:1.2rem;color:var(--fg2)}
+.howto li{margin-bottom:4px}
+.namebox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.namebox label{font-weight:700}
+input[type=text],input[type=number],textarea,select{
+  background:var(--panel2);color:var(--fg);border:2px solid var(--line);border-radius:8px;
+  font:inherit;font-size:1rem;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:disabled,textarea:disabled,select:disabled{opacity:.75;border-style:dashed}
+label.inline{display:inline-flex;gap:8px;align-items:flex-start;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin-top:4px;accent-color:var(--accent)}
+nav#nav{position:sticky;top:0;z-index:20;background:rgba(6,10,20,.95);border-bottom:2px solid var(--line);
+  backdrop-filter:blur(6px);padding-top:8px;padding-bottom:8px}
+nav#nav .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--fg);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.95rem;background:var(--panel)}
+nav a:hover{border-color:var(--accent)}
+nav a.done{border-color:var(--ok)}
+nav a.done::after{content:" \2713";color:var(--ok);font-weight:700}
+.progress{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .4s}
+section.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;margin-top:28px;margin-bottom:28px;padding-top:22px;padding-bottom:26px;scroll-margin-top:90px}
+.sec-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.sec-head .num{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#06101f;font-weight:800;font-size:1.4rem;display:grid;place-items:center}
+.sub{color:var(--fg2);margin:0}
+.challenge{background:var(--panel2);border-left:6px solid var(--gold);border-radius:8px;padding:12px 16px;margin:12px 0 18px}
+.phase{border-top:2px solid var(--line);padding-top:14px;margin-top:18px}
+.badge{display:inline-block;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;border-radius:6px;padding:2px 10px;margin-bottom:8px;color:#06101f}
+.b-pred{background:#ffd84d}.b-exp{background:#7ec8ff}.b-rec{background:#3ddc84}.b-expl{background:#ff9d4d}
+.locked{opacity:.4;filter:grayscale(.5)}
+.lockmsg{color:var(--gold);font-weight:600;min-height:1.4em}
+.q{margin:14px 0 4px;font-weight:600}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.row>*{min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.panel{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px}
+button{font:inherit;font-weight:700;font-size:1rem;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--accent);color:#06101f}
+button:hover{filter:brightness(1.12)}
+button.alt{background:var(--panel);color:var(--fg);border:2px solid var(--line)}
+button.alt:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.data{border-collapse:collapse;width:100%;font-size:.95rem;min-width:520px}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.data th{background:var(--panel2);color:var(--fg2)}
+table.data caption{caption-side:top;text-align:left;font-weight:700;padding:4px 0;color:var(--accent2)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.fb{font-weight:700}
+.live{min-height:1.5em;font-weight:600}
+canvas{max-width:100%;height:auto;background:#050912;border:2px solid var(--line);border-radius:10px;display:block}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;color:#06101f;border:2px solid transparent;font-size:1rem}
+.chip.rm{cursor:pointer}
+.chip.rm:hover{border-color:#fff}
+.counts{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin:6px 0}
+.counts .match{color:var(--ok)} .counts .miss{color:var(--bad)}
+.step{border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel2)}
+.step.done{border-color:var(--ok)}
+.step.off{opacity:.45;pointer-events:none}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.src{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px}
+.src.ran{border-color:var(--accent)}
+.src h4{margin:0 0 4px;font-size:1.05rem}
+.src p{font-size:.92rem;color:var(--fg2);margin-bottom:8px}
+.lbar{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:10px;align-items:center;margin:6px 0;font-size:.92rem}
+.track{position:relative;height:22px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px 0 0 5px}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gold)}
+.axis{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:10px;font-size:.8rem;color:var(--fg2)}
+.axis .ticks{position:relative;height:18px}
+.axis .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.check{background:var(--panel2);border:2px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:20px}
+.check h4{margin:0 0 6px;color:var(--fg2);font-size:1rem}
+.check ul{list-style:none;margin:0;padding:0}
+.check li::before{content:"\25CB  ";color:var(--fg2)}
+.check li.ok::before{content:"\2713  ";color:var(--ok);font-weight:700}
+.check li.ok{color:var(--ok)}
+.tl{width:100%}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.fig{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.fig>*{flex:1 1 280px;min-width:0}
+.fig>canvas{flex:0 1 auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1.02rem}
+.kv dt{color:var(--fg2)} .kv dd{margin:0;font-weight:700}
+footer{padding:20px 0 60px;color:var(--fg2);font-size:.9rem}
+@media (max-width:560px){body{font-size:17px}h1{font-size:1.6rem}.lbar,.axis{grid-template-columns:1fr}.axis>div:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button[aria-pressed=true]{background:var(--ok);color:#06101f;border:2px solid #fff}
+button[aria-pressed=false]{background:var(--panel);color:var(--fg);border:2px solid var(--line)}
+button.el{border-left-width:10px}
+.elrow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.readout .panel{padding:10px 14px}
+.readout .big{font-size:1.5rem;font-weight:800;color:#fff;display:block}
+.readout .lab{color:var(--fg2);font-size:.9rem}
+.info{background:var(--panel2);border:3px solid var(--accent);border-radius:10px;padding:10px 14px;margin:10px 0;min-height:3.4em;font-weight:600}
+.cap{margin:14px 0 4px;color:var(--accent2);font-weight:700}
+.bridge{border-left:6px solid var(--accent);background:var(--panel2);border-radius:8px;padding:12px 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.pcell{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.pcell .n{font-size:1.7rem;font-weight:800;color:#fff;display:block;line-height:1.2}
+.pcell .d{font-size:.85rem;color:var(--fg2)}
+.pcell.nu{border-color:var(--gold)}
+.rxcard{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--panel2)}
+.rxcard h4{margin:0 0 4px;font-size:1.1rem;color:#fff}
+.rxcard p{margin:0 0 8px;color:var(--fg2)}
+.rxlog{margin:8px 0 0;padding-left:1.2rem;color:var(--fg2);font-size:.95rem}
+#report{display:none}
+@media print{
+ body{background:#fff!important;color:#000!important;font-size:12pt}
+ body>*:not(#report){display:none!important}
+ #report{display:block!important;color:#000;font-family:Arial,sans-serif;padding:0 8px}
+ #report h1{font-size:20pt;margin:0 0 6px;color:#000}
+ #report h2{font-size:14pt;margin:14px 0 4px;color:#000;border-bottom:2px solid #000}
+ #report p,#report li{margin:0 0 5px;color:#000;font-size:11pt}
+ #report table{border-collapse:collapse;width:100%;font-size:10pt;margin:6px 0}
+ #report th,#report td{border:1px solid #000;padding:3px 6px;text-align:left;color:#000}
+ #report th{background:#ddd}
+ #report h2,#report table{page-break-inside:avoid}
+}
+.pchip{font:inherit;font-weight:700;font-size:1rem;border:2px solid #000;border-radius:999px;padding:6px 14px;color:#06101f;cursor:grab;margin:3px}
+.pchip[aria-pressed]{color:#06101f;border:2px solid #000}
+.pchip[aria-pressed=true]{outline:4px solid #fff;outline-offset:2px}
+.tray{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.obs td,.obs th{vertical-align:middle}
+.obs label{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-weight:700;cursor:pointer}
+.obs input[type=radio]{width:24px;height:24px;accent-color:#ffd84d}
+.rxfb{margin:6px 0 2px;font-weight:700}
+.rxfb:empty{display:none}
+.scroll{overflow-x:auto}
+.rxzones{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:10px 0}
+.zone{border:3px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:120px;background:var(--panel)}
+.zone.over{border-color:var(--accent);background:#10233f}
+.zone h5{margin:0 0 6px;font-size:1rem;color:var(--accent2)}
+.zone .zbtn{font-size:.9rem;padding:4px 10px}
+.rxarrow{display:grid;place-items:center;font-size:2rem;color:var(--gold)}
+.stepper{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:10px 0}
+.stp{flex:1 1 150px;border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel)}
+.stp b{display:block;font-size:1.05rem}.stp span{display:block;font-size:.95rem;color:var(--fg2)}.stp em{display:block;font-style:normal;font-size:.9rem;margin-top:4px;color:var(--fg2)}
+.stp.cur{border-color:var(--accent);background:#10233f}.stp.cur b{color:var(--accent2)}
+.stp.fin{border-color:var(--ok)}.stp.fin b{color:var(--ok)}
+.stpa{align-self:center;font-size:1.6rem;color:var(--accent)}
+.rxdone{border:2px solid var(--ok);border-radius:10px;padding:8px 12px;margin:6px 0;color:var(--ok);font-weight:600}
+@media (max-width:560px){.rxzones{grid-template-columns:1fr}.rxarrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <p class="eyebrow">Astronomy &middot; Chapter 16 &middot; The Sun</p>
+  <h1>Reading the Sun's Light</h1>
+  <p class="lead">You already know how to read a spectrum: the peak tells you temperature, the lines tell you what the gas is made of, and a shift tells you how it is moving. Now use all three tools on our closest star.</p>
+  <ol class="howto">
+    <li>Work through the four parts below. Each one has something to move, click, drag or switch on, and each one asks you to record a result.</li>
+    <li>Keep this page open and use what you see to answer the questions in Canvas. This page does not grade you. When you finish, go to "Save my lab results" at the bottom, enter your name, save your lab report as a PDF, and upload it to Canvas.</li>
+  </ol>
+  <div class="toolbar">
+    <button class="alt" id="resetBtn">Clear my data and start over</button>
+  </div>
+</header>
+<nav id="nav"><div class="wrap"><div class="chips">
+  <a href="#s1" id="n1">1 &middot; Temperature</a><a href="#s2" id="n2">2 &middot; What is it made of?</a><a href="#s3" id="n3">3 &middot; Spin</a><a href="#s4" id="n4">4 &middot; Neutrinos</a><a href="#s6" id="n6">Lab results</a>
+</div></div></nav>
+<main>
+
+<section class="card wrap" id="s1">
+  <div class="sec-head"><div class="num">1</div><div><h2>Take the Sun's temperature</h2><p class="sub">Wien's peak</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> The gold dots below are real measurements of sunlight. Slide the temperature until the blue curve of a glowing object sits on top of the dots.</div>
+  <canvas id="c1" width="760" height="340" role="img" aria-label="Graph of brightness versus wavelength. Gold dots show measured sunlight. A blue curve shows the spectrum of a glowing object at the temperature you choose."></canvas>
+  <p style="margin-top:12px"><label for="T"><strong>Temperature of your star</strong></label></p>
+  <input type="range" id="T" min="3000" max="10000" step="100" value="4000" aria-describedby="p1live">
+  <div class="elrow">
+    <button class="alt" data-temp="3500">Cool red star (3,500 K)</button>
+    <button class="alt" data-temp="6500">Warmer yellow-white star (6,500 K)</button>
+    <button class="alt" data-temp="10000">Hot blue-white star (10,000 K)</button>
+  </div>
+  <div class="readout">
+    <div class="panel"><span class="lab">Temperature</span><span class="big" id="tVal">4,000 K</span></div>
+    <div class="panel"><span class="lab">Wavelength of the peak</span><span class="big" id="lpVal">725 nm</span></div>
+    <div class="panel"><span class="lab">That wavelength is</span><span class="big" id="regVal" style="font-size:1.15rem">infrared</span></div>
+  </div>
+  <p class="live" id="p1live" aria-live="polite"></p>
+  <p class="note">Wien's law: peak wavelength (nm) = 2,898,000 &divide; temperature (K).</p>
+
+  <div class="phase">
+    <p>That is the temperature of the Sun's <em>surface</em>. But the Sun makes its energy by fusion deep inside. What about the core?</p>
+    <button id="coreBtn">What about the core?</button>
+    <div id="corePanel" class="info" hidden style="margin-top:12px">
+      <dl class="kv">
+        <dt>Core temperature</dt><dd>about 15,000,000 K</dd>
+        <dt>Peak wavelength (Wien's law)</dt><dd>2,898,000 &divide; 15,000,000 = 0.19 nm</dd>
+        <dt>Type of light</dt><dd>X-rays</dd>
+      </dl>
+      <p style="margin-top:10px;font-weight:400">X-rays made in the core are absorbed and re-emitted by the dense gas again and again. The energy takes about 100,000 years to work its way out, and by the time it escapes at the surface it comes out as visible light. Sunlight is a message from the surface, not from the core. Neutrinos, in Part 4, do come straight out of the core.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card wrap" id="s2">
+  <div class="sec-head"><div class="num">2</div><div><h2>What is the Sun made of?</h2><p class="sub">Absorption and emission lines</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> Switch on the spectrum line positions for each element, as seen in a lab, and compare them to the spectrum line positions in the light we receive from the Sun. Then decide which elements are visible in the Sun's light and which are not, and record your decision in the table. Some elements will not match anything, and that is a result too. Finally, investigate one bright yellow line that astronomers could not explain in 1868.</div>
+  <p>Turn elements on or off. Colored markers show where each element's lines appear in a laboratory. Click a line in any spectrum to read its wavelength.</p>
+  <div class="elrow" id="elBtns" role="group" aria-label="Elements to compare"></div>
+  <div class="info" id="tally" aria-live="polite">Switch on an element to see where its lines appear in a laboratory.</div>
+  <h3>Your results: which elements are in the Sun's light?</h3>
+  <p>For each element, switch it on above, compare its lab lines to the Sun's lines, then check one box. These choices go into your lab report.</p>
+  <div class="scroll"><table class="data obs" id="obsT"><caption>Elements: visible or not visible in sunlight</caption><thead><tr><th>Element</th><th>Lab lines compared?</th><th>Your decision</th></tr></thead><tbody id="obsB"></tbody></table></div>
+  <div class="bridge" id="heWhy" hidden style="margin:10px 0"><h3 style="margin-top:0">Why doesn't helium show up as dark lines in sunlight?</h3>
+    <p>Helium atoms hold their electrons very tightly. To absorb visible light, a helium atom first has to be given a big jolt of energy, and that takes gas much hotter than the Sun's 5,800 K surface. So the Sun's visible surface shows no helium absorption lines at all.</p>
+    <p style="margin-bottom:0">The thin, hotter gas just above the surface is hot enough to make helium glow. You can only see it at the edge of the Sun during an eclipse, and that is the bright yellow line in the eclipse spectrum. This is why helium was first discovered in the Sun.</p></div>
+
+  <p class="cap">Sunlight (dark absorption lines)</p>
+  <canvas id="c2a" width="760" height="200" role="img" aria-label="Spectrum of sunlight from violet to red with dark absorption lines."></canvas>
+  <p class="cap">Gas at the very edge of the Sun, seen during a total eclipse (bright emission lines)</p>
+  <canvas id="c2b" width="760" height="200" role="img" aria-label="Emission spectrum with a few bright lines on a dark background."></canvas>
+  <div class="info" id="lineInfo" aria-live="polite">Click a line in any spectrum above to measure it.</div>
+
+</section>
+
+<section class="card wrap" id="s3">
+  <div class="sec-head"><div class="num">3</div><div><h2>Is the Sun spinning or stationary?</h2><p class="sub">Doppler shifts</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> Measure the same spectral line from three places on the Sun's face (left edge, center, right edge), record each shift in the table, and compare them.</div>
+  <p>How do we know the Sun rotates? From the Doppler shift in the light we receive. Light from gas moving toward us is shifted to shorter wavelengths (blueshift). Light from gas moving away from us is shifted to longer wavelengths (redshift). As the Sun spins, the gas at its left edge moves toward us, so light from the left edge is blueshifted. The gas at its right edge moves away from us, so light from the right edge is redshifted. At the center, the gas moves sideways across our view, so there is no shift.</p>
+  <div class="fig">
+    <div>
+      <canvas id="c3" width="340" height="340" role="img" aria-label="The Sun's disk colored by motion toward or away from us. Click a spot to choose it."></canvas>
+      <div class="elrow">
+        <button class="alt" data-nx="-1">Left edge</button>
+        <button class="alt" data-nx="0">Center</button>
+        <button class="alt" data-nx="1">Right edge</button>
+      </div>
+      <p class="note">Blue means moving toward us. Red means moving away. You can also click anywhere on the Sun.</p>
+    </div>
+    <div>
+      <p class="cap">The sodium line near 589.0 nm, at the spot you chose</p>
+      <canvas id="c3s" width="460" height="210" role="img" aria-label="A yellow spectrum strip with a dark sodium line. A dashed marker shows where the line sits in a laboratory."></canvas>
+      <div class="readout">
+        <div class="panel"><span class="lab">Speed along our line of sight</span><span class="big" id="vVal">&ndash;</span></div>
+        <div class="panel"><span class="lab">Shift in wavelength</span><span class="big" id="dVal">&ndash;</span></div>
+        <div class="panel"><span class="lab">Redshift z (= v / c)</span><span class="big" id="zVal" style="font-size:1.2rem">&ndash;</span></div>
+      </div>
+      <div class="info" id="shiftInfo" aria-live="polite">Choose a spot on the Sun.</div>
+    </div>
+  </div>
+
+  <h3>Your measurements</h3>
+  <p>Click the Left edge, Center and Right edge buttons (or click those parts of the Sun). Each measurement fills in a row. Then choose what kind of shift you found in each place. These go into your lab report.</p>
+  <div class="scroll"><table class="data obs" id="measT"><caption>Sodium line (589.0 nm) at three places on the Sun</caption><thead><tr><th>Position</th><th>Speed along our line of sight</th><th>Shift in wavelength</th><th>Redshift z</th><th>Your conclusion</th><th>Check</th></tr></thead><tbody id="measB"></tbody></table></div>
+  <div class="info" id="measSum" aria-live="polite"></div>
+
+</section>
+
+<section class="card wrap" id="s4">
+  <div class="sec-head"><div class="num">4</div><div><h2>Catch a neutrino</h2><p class="sub">A detector for particles from the core</p></div></div>
+  <div class="challenge"><strong>Challenge:</strong> Light from the core takes about 100,000 years to reach the surface. Neutrinos made by fusion fly straight out in a few seconds. Follow a recipe that turns hydrogen into helium and makes neutrinos, then build a detector to catch them.</div>
+  <p>About 65 billion solar neutrinos pass through every square centimeter of your body each second, and nearly every one goes straight through you and the whole Earth. Why do neutrinos pass through so easily when light and electrons do not?</p>
+  <ul>
+    <li><strong>Photons (light):</strong> are constantly absorbed and scattered by the charged particles in matter. That is why you cannot see through a wall, and why a photon takes about 100,000 years to work its way out of the Sun.</li>
+    <li><strong>Electrons:</strong> carry an electric charge, so they push and pull on every charged particle they pass and are stopped quickly.</li>
+    <li><strong>Neutrinos:</strong> have no electric charge and almost no mass. They only feel the weak force, which acts over extremely tiny distances, so they almost never bump into anything.</li>
+  </ul>
+  <p>To catch even a few neutrinos, a detector needs a huge amount of material that can interact with these elusive particles. For example, a tank holding tens of thousands of tons of ultra-pure water works: once in a great while, a neutrino bumps into an electron in the water and makes a tiny flash of light. The detector also has to be shielded from other particles.</p>
+
+  <h3>Part A: Make some neutrinos (fusion recipe)</h3>
+  <p>Neutrinos are made deep inside the Sun, in its core, by nuclear fusion. That is why we are switching topics to fusion for a moment: to see where neutrinos come from. In the core it is hot enough for hydrogen to fuse into helium. This is what makes the Sun shine, and it also releases neutrinos. You will carry out the fusion recipe one reaction at a time. A proton is the nucleus of a hydrogen atom. You start with 6 protons and your goal is to make one helium-4.</p>
+  <p><strong>Fusing hydrogen into helium takes 3 separate steps.</strong> You will do the IN and OUT boxes once for each step. To make one helium-4 you need two helium-3, so in the real Sun Steps 1 and 2 each happen two times before Step 3 can happen. We will count the second time for you. The tracker shows where you are.</p>
+  <p><strong>How it works:</strong> Read what happens in the step. Then <em>drag</em> the particles that go IN into the left box and the particles that come OUT into the right box. (On a phone or with a keyboard: tap a particle, then tap a box.) When both boxes are right, that reaction happens by itself and the next one appears. To take a particle back out, tap it in the box (it has an ✕), drag it back to the list, or press "Clear both boxes."</p>
+  <div id="rxSteps"></div>
+  <div class="elrow"><button class="alt" id="rxReset">Start over</button></div>
+  <p class="live" id="rxMsg" aria-live="polite"></p>
+  <ol class="rxlog" id="rxLog" aria-label="What you have done so far"></ol>
+  <div class="bridge" id="sunScale" hidden style="margin:12px 0"><h3 style="margin-top:0">You made helium and neutrinos!</h3>
+    <p style="margin-bottom:0">Every helium-4 you make sends out <strong>2 neutrinos</strong>. The Sun runs this recipe about 10<sup>38</sup> times every second (a 1 followed by 38 zeros), so it releases about 2 &times; 10<sup>38</sup> neutrinos each second. Almost all of them fly off into space, but a few reach Earth. In Part B you will build a detector to catch some of them.</p></div>
+
+  <h3>Part B: Build a neutrino detector</h3>
+  <p>You did a great job learning how hydrogen (H) is fused into helium (He). Now, back on Earth, you can build a neutrino detector to see whether those fusion reactions are really going on in the Sun. If they are, you should be able to detect the neutrinos that were produced in Step 1 of the fusion recipe.</p>
+  <p>Your detector is a tank of water covered with light sensors. When a neutrino bumps into the water, it makes a tiny flash of light. Cosmic rays from space make flashes too, and those are noise. We don't want noise! So choose a size and a depth that minimize the noise and still detect the elusive neutrinos.</p>
+  <div class="bridge" style="margin:10px 0"><h3 style="margin-top:0">Your two goals</h3>
+    <ul style="margin:0 0 8px">
+      <li><strong>Detection goal:</strong> count at least <strong>30</strong> solar neutrinos in one run.</li>
+      <li><strong>Noise goal:</strong> keep the background noise to <strong>10 events or fewer</strong> in that same run.</li></ul>
+    <p style="margin:0 0 6px">You will run your detector at least 10 times with different settings. Play with the water, the depth, the types of neutrinos and the number of days until one run meets both goals. Watch what each setting does to the neutrinos and to the noise. <strong>Challenge:</strong> can you meet both goals with the smallest tank of water?</p>
+    <p class="live" id="goalStat" aria-live="polite" style="margin:0"></p></div>
+  <canvas id="c4d" width="760" height="350" role="img" aria-label="Diagram of a water tank detector underground. Neutrinos from the Sun pass through the rock and the tank. Cosmic rays are stopped by the rock above the tank."></canvas>
+  <p class="lockmsg" id="detLock"></p>
+  <div class="grid2" style="margin:12px 0">
+    <div class="panel"><h3 style="margin-top:0">What is background noise?</h3>
+      <p style="margin-bottom:0">Noise is any flash of light in your tank that did not come from a solar neutrino. Fast particles from space called cosmic rays hit the atmosphere and make particles that reach the tank, and tiny amounts of natural radioactivity in rock and water also make flashes. Noise arrives at random. To be sure you caught the Sun's neutrinos, your count must stand well above the noise.</p></div>
+    <div class="panel"><h3 style="margin-top:0">Three types of neutrinos</h3>
+      <p style="margin-bottom:0">Neutrinos come in three types: electron, muon and tau. Fusion in the Sun only makes the <em>electron</em> type. On the way to Earth, about two thirds change into the other two types. The first detectors could only detect <em>one</em> type, so they missed most of the neutrinos. Modern detectors can detect <em>all three</em>.</p></div>
+  </div>
+  <div id="detBox">
+  <div class="row" style="margin-top:12px">
+    <div><label for="dMass"><strong>Water in your detector</strong></label><br>
+      <select id="dMass"><option value="1">1 ton (a small tank)</option><option value="10">10 tons</option><option value="100">100 tons</option><option value="1000">1,000 tons</option><option value="10000">10,000 tons</option><option value="50000">50,000 tons (like Super-Kamiokande in Japan)</option></select></div>
+    <div><label for="dTypes"><strong>Types of neutrinos your detector can detect</strong></label><br>
+      <select id="dTypes"><option value="1">1 type: electron only (like the first detectors)</option><option value="2">2 types</option><option value="3">All 3 types (modern detector)</option></select></div>
+    <div><label for="dDepth"><strong>Depth underground</strong></label><br>
+      <select id="dDepth"><option value="0">0 m (on the surface)</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1,000 m</option><option value="1500">1,500 m</option><option value="2000">2,000 m (deep mine)</option></select></div>
+  </div>
+  <div class="info" id="goal" aria-live="polite" style="font-weight:400"></div>
+  <div class="elrow">
+    <button data-days="1">Run 1 day</button><button data-days="10">Run 10 days</button><button data-days="100">Run 100 days</button><button class="alt" id="dClear">Clear the table</button>
+  </div>
+  <div id="dLive" class="info" aria-live="polite">Pick a size, a depth and the types of neutrinos, then run your detector.</div>
+  </div>
+  <p class="live" id="dProg" aria-live="polite"></p>
+  <canvas id="c4" width="760" height="200" role="img" aria-label="Bar chart on a logarithmic scale comparing solar neutrino events with background events in the latest run."></canvas>
+  <div class="table-wrap"><table class="data" id="t4"><caption>Data table: detector runs</caption>
+    <thead><tr><th>Water (tons)</th><th>Depth (m)</th><th>Types detected</th><th>Days</th><th>Expected by theory</th><th>Solar neutrinos counted</th><th>Background noise</th><th>Clear signal?</th><th>Goals met</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Your goal is to run at least 10 different setups (a setup is the water, the depth and the types of neutrinos). Try 1, 2 and 3 types. A run is clear when you catch at least 10 solar neutrinos and they outnumber the noise by 3 to 1. These numbers are simplified. Real detectors also use other tricks to reduce noise. The counts change a little each time because neutrinos arrive at random.</p>
+
+  <div class="phase">
+    <h3>Part C: The missing neutrinos</h3>
+    <p>In Part B, when you switched your detector from 3 types to 1 type, you counted only about one third of the neutrinos that theory expected. Real scientists ran into the same puzzle. They calculated how many neutrinos the Sun should send us, but the first detectors, starting in the 1960s, counted only about one third of that number. This became known as the missing neutrino mystery. Neutrinos come in three types, and those old detectors could only detect the type the Sun makes. Use the slider to find what fraction of the neutrinos must have changed type on the way to Earth to explain the measurement.</p>
+    <label for="fr"><strong>Fraction that changed type on the way</strong>: <span id="frVal">0%</span></label>
+    <input type="range" id="fr" min="0" max="100" step="5" value="0">
+    <div class="lbar"><span>Predicted by theory: 150 events</span><div class="track"><div class="fill" style="width:100%"></div></div></div>
+    <div class="lbar"><span id="frModelLab">Your model: 150 events</span><div class="track"><div class="fill" id="frModel" style="width:100%"></div></div></div>
+    <div class="lbar"><span>Measured by the old detector: 50 events</span><div class="track"><div class="fill" style="width:33.3%;background:var(--gold)"></div></div></div>
+    <p class="live" id="frLive" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="card wrap" id="s5">
+  <div class="bridge">
+    <h2>Putting it together</h2>
+    <p>Temperature, composition and motion are all things we read from light, and that light comes from the Sun's surface. Neutrinos are the exception. Made by fusion in the core, they escape almost untouched, so a neutrino detector gives us a direct look at what is happening deep inside the Sun.</p>
+  </div>
+</section>
+</main>
+<section class="card wrap" id="s6">
+  <div class="sec-head"><div class="num">5</div><div><h2>Save your lab results</h2><p class="sub">Upload this in Canvas</p></div></div>
+  <p>When you have finished all four parts, save your results as a PDF to upload in Canvas. Your report includes your temperature match, your elements, your Doppler spots, your fusion recipe and your detector table.</p>
+  <p>Type your name, press the button, and the PDF will download to your computer. Then upload it to the Canvas question.</p>
+  <div class="namebox"><label for="rName">Your name</label><input type="text" id="rName" autocomplete="name"></div>
+  <p class="live" id="rStat" aria-live="polite"></p>
+  <button id="rBtn">Save my lab results as a PDF</button>
+</section>
+<div id="report" aria-hidden="true"></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+let KEY='stellarCh16Sun7', S={}, storageOK=true;
+function initStorage(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOK=false;}
+  if(storageOK){try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){S={};}}
+  S.p1=S.p1||{T:4000,matched:false,hot:false,cool:false,core:false};
+  S.p2=S.p2||{els:{},zoom:false};S.p2.obs=S.p2.obs||{};
+  S.p3=S.p3||{nx:null,ny:0,left:false,right:false,center:false,osc:false,t:0};S.p3.meas=S.p3.meas||{};S.p3.cls=S.p3.cls||{};
+  S.p4=S.p4||{runs:[],clear:false,match:false,mass:'1',depth:'0',fr:0};
+  if(!S.p4.rx||S.p4.rx.n===undefined){S.p4.rx={p:6,d:0,h3:0,h4:0,pos:0,nu:0,g:0,log:[],n:0,v:2};if(S.p4.he){S.p4.rx={p:2,d:0,h3:0,h4:1,pos:2,nu:2,g:2,log:['(Recipe finished in an earlier visit.)'],n:3,v:2};}}
+  if(S.p4.rx.v!==2){if(S.p4.rx.h4>=1){S.p4.rx.n=3;S.p4.rx.v=2;}else{S.p4.rx={p:6,d:0,h3:0,h4:0,pos:0,nu:0,g:0,log:[],n:0,v:2};}}
+  if(!S.p4.types)S.p4.types='1';}
+function save(){if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storageOK=false;}}
+function cv(id){const c=document.getElementById(id);const dpr=Math.min(2,window.devicePixelRatio||1);const w=+c.getAttribute('width'),h=+c.getAttribute('height');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.maxWidth='100%';c.style.height='auto';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {c,x,w,h};}
+function pos(o,ev){const r=o.c.getBoundingClientRect();return {x:(ev.clientX-r.left)*(o.w/r.width),y:(ev.clientY-r.top)*(o.h/r.height)};}
+function wl2rgb(w){let r=0,g=0,b=0;
+  if(w>=380&&w<440){r=-(w-440)/60;b=1;}else if(w<490){g=(w-440)/50;b=1;}else if(w<510){g=1;b=-(w-510)/20;}
+  else if(w<580){r=(w-510)/70;g=1;}else if(w<645){r=1;g=-(w-645)/65;}else if(w<=750){r=1;}
+  let f=1;if(w<420)f=0.3+0.7*(w-380)/40;else if(w>700)f=0.3+0.7*(750-w)/50;
+  const q=c=>Math.round(255*Math.pow(Math.max(0,Math.min(1,c*f)),0.8));return [q(r),q(g),q(b)];}
+const FONT='16px "Segoe UI",system-ui,Arial,sans-serif';
+const fmt=n=>n.toLocaleString('en-US');
+
+/* ================= PART 1 ================= */
+const P1=cv('c1');const HCK=1.4388e7;
+const planck=(l,T)=>1/(Math.pow(l,5)*(Math.exp(HCK/(l*T))-1));
+const pnorm=(l,T)=>planck(l,T)/planck(2.898e6/T,T);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const SUNPTS=[];for(let l=150;l<=2000;l+=50){SUNPTS.push([l,pnorm(l,5772)*(1+0.07*(rnd()-0.5))]);}
+function region(lp){
+  if(lp<380)return 'ultraviolet';if(lp<450)return 'visible: violet';if(lp<495)return 'visible: blue';if(lp<570)return 'visible: green';
+  if(lp<590)return 'visible: yellow';if(lp<620)return 'visible: orange';if(lp<=750)return 'visible: red';return 'infrared';}
+function drawP1(){
+  const {x,w,h}=P1,T=S.p1.T,m={l:64,r:18,t:20,b:62};
+  const X=l=>m.l+(l-100)/1900*(w-m.l-m.r), Y=f=>h-m.b-f/1.1*(h-m.t-m.b);
+  x.clearRect(0,0,w,h);x.fillStyle='#050912';x.fillRect(0,0,w,h);
+  for(let l=380;l<750;l+=2){const c=wl2rgb(l);x.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+',0.30)';x.fillRect(X(l),m.t,X(l+2)-X(l)+0.6,h-m.t-m.b);}
+  x.strokeStyle='#2a3f63';x.lineWidth=1;x.fillStyle='#b8d0ef';x.font='14px "Segoe UI",Arial,sans-serif';x.textAlign='right';
+  [0,0.5,1].forEach(f=>{x.beginPath();x.moveTo(m.l,Y(f));x.lineTo(w-m.r,Y(f));x.stroke();x.fillText(f.toString(),m.l-8,Y(f)+5);});
+  x.textAlign='center';[100,500,1000,1500,2000].forEach(l=>{x.beginPath();x.moveTo(X(l),h-m.b);x.lineTo(X(l),h-m.b+6);x.stroke();x.fillText(fmt(l),X(l),h-m.b+22);});
+  x.fillStyle='#f0f4ff';x.font='15px "Segoe UI",Arial,sans-serif';x.fillText('wavelength (nm)',(m.l+w-m.r)/2,h-14);
+  x.save();x.translate(16,(m.t+h-m.b)/2);x.rotate(-Math.PI/2);x.fillText('relative brightness (peak = 1)',0,0);x.restore();
+  x.fillStyle='#e8eefc';x.font='13px "Segoe UI",Arial,sans-serif';x.textAlign='center';
+  x.fillText('visible light',X(565),h-m.b-6);x.textAlign='left';x.fillText('ultraviolet',X(112),h-m.b-6);x.textAlign='right';x.fillText('infrared',w-m.r-6,h-m.b-6);
+  x.strokeStyle='#7ec8ff';x.lineWidth=4;x.beginPath();let first=true;
+  for(let l=100;l<=2000;l+=4){const f=Math.min(1.08,pnorm(l,T));const px=X(l),py=Y(f);if(first){x.moveTo(px,py);first=false;}else x.lineTo(px,py);}x.stroke();
+  SUNPTS.forEach(p=>{x.beginPath();x.arc(X(p[0]),Y(p[1]),5.5,0,7);x.fillStyle='#ffd84d';x.fill();x.lineWidth=1.5;x.strokeStyle='#000';x.stroke();});
+  const lp=2.898e6/T;x.setLineDash([6,5]);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(X(lp),Y(1.0));x.lineTo(X(lp),h-m.b);x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.font='bold 15px "Segoe UI",Arial,sans-serif';const lab='peak: '+Math.round(lp)+' nm';
+  if(X(lp)>w-130){x.textAlign='right';x.fillText(lab,X(lp)-8,Y(1.0)-4);}else{x.textAlign='left';x.fillText(lab,X(lp)+8,Y(1.0)-4);}
+  x.textAlign='left';x.font='14px "Segoe UI",Arial,sans-serif';
+  x.fillStyle='#0b1224';x.fillRect(w-270,m.t+4,252,52);x.strokeStyle='#2a3f63';x.lineWidth=1;x.strokeRect(w-270,m.t+4,252,52);
+  x.beginPath();x.arc(w-254,m.t+19,5.5,0,7);x.fillStyle='#ffd84d';x.fill();x.fillStyle='#f0f4ff';x.fillText('Measured sunlight',w-240,m.t+24);
+  x.strokeStyle='#7ec8ff';x.lineWidth=4;x.beginPath();x.moveTo(w-262,m.t+40);x.lineTo(w-246,m.t+40);x.stroke();x.fillStyle='#f0f4ff';x.fillText('Your star\'s curve',w-240,m.t+45);
+}
+function updP1(){
+  const T=+$('#T').value;S.p1.T=T;const lp=2.898e6/T;
+  $('#tVal').textContent=fmt(T)+' K';$('#lpVal').textContent=Math.round(lp)+' nm';$('#regVal').textContent=region(lp);
+  const ok=Math.abs(T-5800)<=200;
+  if(ok){S.p1.matched=true;$('#p1live').innerHTML='<span class="ok">Match! The curve sits on the gold dots. Read the temperature and the peak wavelength from the boxes above.</span>';}
+  else if(T<5600){$('#p1live').innerHTML='<span class="gold">The blue curve peaks at a longer wavelength than the gold dots. Try a hotter temperature.</span>';}
+  else{$('#p1live').innerHTML='<span class="gold">The blue curve peaks at a shorter wavelength than the gold dots. Try a cooler temperature.</span>';}
+  if(T>=8000)S.p1.hot=true;if(T<=3500)S.p1.cool=true;
+  drawP1();updChecks();save();}
+
+/* ================= PART 2 ================= */
+const ELS=[
+ {k:'H',name:'Hydrogen',color:'#ff7ac8',lab:[410.2,434.0,486.1,656.3]},
+ {k:'He',name:'Helium',color:'#ffffff',lab:[447.1,471.3,492.2,501.6,587.6,667.8]},
+ {k:'Na',name:'Sodium',color:'#ffd84d',lab:[589.0,589.6]},
+ {k:'Ne',name:'Neon',color:'#b388ff',lab:[585.2,588.2,603.0,614.3,640.2,650.6,692.9]},
+ {k:'Mg',name:'Magnesium',color:'#3ddc84',lab:[516.7,517.3,518.4]},
+ {k:'Ca',name:'Calcium',color:'#7ec8ff',lab:[393.4,396.8,422.7]},
+ {k:'Hg',name:'Mercury',color:'#c6ff6b',lab:[404.7,407.8,435.8,546.1,577.0,579.1]},
+ {k:'Fe',name:'Iron',color:'#ff9d4d',lab:[438.4,495.8,527.0,532.8]},
+ {k:'Ar',name:'Argon',color:'#ff6b3d',lab:[415.9,427.2,451.1,476.5,488.0,696.5]}];
+const ABS=[[410.2,2.2],[434.0,2.2],[486.1,2.4],[656.3,2.4],[589.0,1.0],[589.6,1.0],[516.7,0.9],[517.3,0.9],[518.4,0.9],[393.4,2.6],[396.8,2.6],[422.7,1.0],[438.4,0.8],[495.8,0.8],[527.0,0.9],[532.8,0.8]].map(a=>({w:a[0],wd:a[1]}));
+const EMI=[[410.2,1.2],[434.0,1.2],[486.1,1.4],[656.3,1.6],[587.6,1.3]].map(a=>({w:a[0],wd:a[1]}));
+const A=cv('c2a'),B=cv('c2b');
+let selLine=null;
+function bandsFor(o){
+  return [{y0:44,h:90,mode:o===A?'abs':'em',lines:o===A?ABS:EMI}];}
+function rangeFor(o){return [390,700];}
+function drawBand(o,b){
+  const {x,w}=o,[lo,hi]=rangeFor(o),W=w-40,X0=20,px=nm=>X0+(nm-lo)/(hi-lo)*W,ppn=W/(hi-lo);
+  for(let i=0;i<W;i++){
+    const nm=lo+(i+0.5)/W*(hi-lo);let r,g,bl;
+    if(b.mode==='abs'){const c=wl2rgb(Math.max(400,Math.min(700,nm)));let dark=0;
+      for(const L of b.lines){const s=Math.max(1.3,L.wd*ppn/2.2);const d=(i+X0-px(L.w))/s;dark=Math.max(dark,0.93*Math.exp(-d*d));}
+      r=c[0]*(1-dark);g=c[1]*(1-dark);bl=c[2]*(1-dark);}
+    else{r=5;g=9;bl=18;for(const L of b.lines){const s=Math.max(1.3,L.wd*ppn/2.2);const d=(i+X0-px(L.w))/s;const a=Math.exp(-d*d);const c=wl2rgb(L.w);r+=c[0]*a;g+=c[1]*a;bl+=c[2]*a;}}
+    x.fillStyle='rgb('+Math.min(255,r|0)+','+Math.min(255,g|0)+','+Math.min(255,bl|0)+')';x.fillRect(X0+i,b.y0,1.2,b.h);}
+  x.strokeStyle='#2a3f63';x.lineWidth=2;x.strokeRect(X0,b.y0,W,b.h);
+  // lab markers
+  ELS.forEach(E=>{if(!S.p2.els[E.k])return;let lastLab=-99;
+    E.lab.forEach(l=>{if(l<lo||l>hi)return;const xx=px(l);
+      x.strokeStyle=E.color;x.lineWidth=3;x.beginPath();x.moveTo(xx,b.y0-24);x.lineTo(xx,b.y0);x.stroke();
+      x.setLineDash([3,4]);x.lineWidth=1.5;x.globalAlpha=0.8;x.beginPath();x.moveTo(xx,b.y0);x.lineTo(xx,b.y0+b.h);x.stroke();x.globalAlpha=1;x.setLineDash([]);
+      if(xx-lastLab>22){x.fillStyle=E.color;x.font='bold 14px "Segoe UI",Arial,sans-serif';x.textAlign='center';x.fillText(E.k,xx,b.y0-28);lastLab=xx;}});});
+  if(b.name){x.fillStyle='rgba(0,0,0,0.7)';x.fillRect(X0+6,b.y0+6,150,24);x.fillStyle='#fff';x.font='bold 14px "Segoe UI",Arial,sans-serif';x.textAlign='left';x.fillText(b.name,X0+12,b.y0+23);}
+  if(selLine&&selLine.o===o&&selLine.band===b.mode){const xx=px(selLine.w);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(xx-7,b.y0-2,14,b.h+4);}
+}
+function drawSpec(o){
+  const {x,w,h}=o,[lo,hi]=rangeFor(o),W=w-40,X0=20;x.clearRect(0,0,w,h);x.fillStyle='#050912';x.fillRect(0,0,w,h);
+  const bands=bandsFor(o);bands.forEach(b=>drawBand(o,b));
+  const last=bands[bands.length-1],ay=last.y0+last.h+6;
+  x.fillStyle='#b8d0ef';x.strokeStyle='#b8d0ef';x.lineWidth=1.5;x.font='14px "Segoe UI",Arial,sans-serif';x.textAlign='center';
+  const step=50;for(let nm=Math.ceil(lo/step)*step;nm<=hi;nm+=step){const xx=X0+(nm-lo)/(hi-lo)*W;x.beginPath();x.moveTo(xx,ay-6);x.lineTo(xx,ay);x.stroke();x.fillText(nm,xx,ay+16);}
+  x.fillStyle='#f0f4ff';x.font='15px "Segoe UI",Arial,sans-serif';x.fillText('wavelength (nm)',w/2,ay+38);
+}
+function updTally(){const on=ELS.filter(E=>S.p2.els[E.k]);$('#tally').textContent=on.length?'Compare the colored lab markers for '+on.map(E=>E.name).join(', ')+' with the dark and bright lines in the Sun\'s spectra. Click a line to measure its wavelength.':'Switch on an element to see where its lines appear in a laboratory.';}
+function elMatch(E){const all=ABS.concat(EMI).map(L=>L.w),inr=E.lab.filter(l=>l>=390&&l<=700);return {m:inr.filter(l=>all.some(w=>Math.abs(w-l)<=0.35)).length,n:inr.length};}
+function renderObs(){
+  S.p2.obs=S.p2.obs||{};
+  $('#obsB').innerHTML=ELS.map(E=>{const mm=elMatch(E),on=S.p2.els[E.k],o=S.p2.obs[E.k];
+    return '<tr><td><strong>'+E.name+'</strong></td><td>'+(on?'Yes, switched on':'Not yet. Switch it on above.')+'</td><td>'
+    +'<label><input type="radio" name="ob_'+E.k+'" value="yes"'+(o==='yes'?' checked':'')+'> Visible in the Sun</label>'
+    +'<label><input type="radio" name="ob_'+E.k+'" value="no"'+(o==='no'?' checked':'')+'> Not visible</label></td></tr>';}).join('');
+  $$('#obsB input').forEach(i=>i.addEventListener('change',()=>{S.p2.obs[i.name.slice(3)]=i.value;updChecks();save();}));}
+function redrawP2(){drawSpec(A);drawSpec(B);updTally();renderObs();$('#heWhy').hidden=!S.p2.els.He;}
+function lineClick(o,ev){
+  const p=pos(o,ev),[lo,hi]=rangeFor(o),W=o.w-40,X0=20;let best=null;
+  bandsFor(o).forEach(b=>{if(p.y<b.y0-26||p.y>b.y0+b.h+4)return;
+    b.lines.forEach(L=>{const xx=X0+(L.w-lo)/(hi-lo)*W,d=Math.abs(p.x-xx);if(d<=10&&(!best||d<best.d))best={d,L,mode:b.mode};});});
+  if(!best){$('#lineInfo').textContent='No line there. Click right on a dark or bright line.';return;}
+  selLine={o,w:best.L.w,band:best.mode};
+  const w=best.L.w,on=ELS.filter(E=>S.p2.els[E.k]);
+  let msg='<strong>'+w.toFixed(1)+' nm</strong>: '+(best.mode==='abs'?'a dark absorption line in sunlight.':'a bright emission line from the gas at the edge of the Sun during an eclipse.');
+  if(!on.length)msg+=' Switch on some elements above to compare their lab lines.';
+  else{const hits=[],near=[];on.forEach(E=>{let bd=1e9,bl=0;E.lab.forEach(l=>{if(Math.abs(l-w)<bd){bd=Math.abs(l-w);bl=l;}});
+      if(bd<=0.35)hits.push(E.name);else if(bd<8)near.push(E.name+' has a lab line at '+bl.toFixed(1)+' nm, '+bd.toFixed(1)+' nm away, which is too far to be a match.');});
+    msg+=hits.length?' <span class="ok">Matches a lab line of: '+hits.join(', ')+'.</span>':' <span class="gold">None of the elements you switched on match this line.</span>';
+    if(near.length)msg+=' '+near.join(' ');}
+  $('#lineInfo').innerHTML=msg;redrawP2();updChecks();save();}
+function buildElBtns(){
+  const box=$('#elBtns');ELS.forEach(E=>{const b=document.createElement('button');b.className='el';b.style.borderLeftColor=E.color;b.setAttribute('aria-pressed',S.p2.els[E.k]?'true':'false');b.textContent=E.name+' ('+E.k+')';
+    b.addEventListener('click',()=>{S.p2.els[E.k]=!S.p2.els[E.k];b.setAttribute('aria-pressed',S.p2.els[E.k]?'true':'false');redrawP2();updChecks();save();});box.appendChild(b);});}
+
+/* ================= PART 3 ================= */
+const D=cv('c3'),SP=cv('c3s');const DR=2.0,CLIGHT=299792.458,LNA=589.0;
+const OFF=document.createElement('canvas');OFF.width=OFF.height=130;const OX=OFF.getContext('2d');
+function vAt(nx,ny){return DR*nx;}
+function drawDisk(){
+  const {x,w,h}=D,N=OFF.width,img=OX.createImageData(N,N),sc=2.6;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const nx=(i+0.5)/N*2-1,ny=(j+0.5)/N*2-1,r2=nx*nx+ny*ny,k=(j*N+i)*4;
+    if(r2>1){img.data[k+3]=0;continue;}
+    const v=vAt(nx,ny),f=Math.min(1,Math.abs(v)/sc),base=[238,238,238],tgt=v<0?[40,110,255]:[255,60,60];
+    for(let c=0;c<3;c++)img.data[k+c]=base[c]+(tgt[c]-base[c])*f;img.data[k+3]=255;}
+  OX.putImageData(img,0,0);x.clearRect(0,0,w,h);x.fillStyle='#050912';x.fillRect(0,0,w,h);
+  x.imageSmoothingEnabled=true;const R=152,cx=w/2,cy=h/2;x.drawImage(OFF,cx-R,cy-R,2*R,2*R);
+  x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+  if(S.p3.nx!==null){const sx=cx+S.p3.nx*R,sy=cy+S.p3.ny*R;x.beginPath();x.arc(sx,sy,10,0,7);x.lineWidth=4;x.strokeStyle='#000';x.stroke();x.lineWidth=2.5;x.strokeStyle='#ffd84d';x.stroke();}
+}
+function drawStrip(){
+  const {x,w,h}=SP,m={l:20,r:20},W=w-m.l-m.r,y0=40,bh=90,X=d=>m.l+(d+12)/24*W;x.clearRect(0,0,w,h);x.fillStyle='#050912';x.fillRect(0,0,w,h);
+  const c=wl2rgb(589);x.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';x.fillRect(m.l,y0,W,bh);
+  let v=null,d=0;if(S.p3.nx!==null){v=vAt(S.p3.nx,S.p3.ny);d=LNA*v/CLIGHT*1000;}
+  const xl=X(d);
+  if(v!==null){for(let i=-30;i<=30;i++){const a=0.93*Math.exp(-(i/9)*(i/9));x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(xl+i,y0,1.2,bh);}}
+  x.setLineDash([6,5]);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(X(0),y0-14);x.lineTo(X(0),y0+bh);x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.font='bold 14px "Segoe UI",Arial,sans-serif';x.textAlign='center';x.fillText('lab position (589.0 nm)',X(0),y0-20);
+  x.strokeStyle='#2a3f63';x.lineWidth=2;x.strokeRect(m.l,y0,W,bh);
+  x.fillStyle='#b8d0ef';x.strokeStyle='#b8d0ef';x.lineWidth=1.5;x.font='14px "Segoe UI",Arial,sans-serif';
+  for(let t=-12;t<=12;t+=4){x.beginPath();x.moveTo(X(t),y0+bh);x.lineTo(X(t),y0+bh+6);x.stroke();x.fillText((t>0?'+':'')+t,X(t),y0+bh+22);}
+  x.fillStyle='#f0f4ff';x.fillText('shift from lab position (picometers; 1 pm = 0.001 nm)',w/2,y0+bh+44);
+  x.fillStyle='#7ec8ff';x.textAlign='left';x.fillText('← shorter wavelength',m.l,y0+bh+66);x.fillStyle='#ff8a8a';x.textAlign='right';x.fillText('longer wavelength →',w-m.r,y0+bh+66);
+  if(v!==null){x.fillStyle='#ffd84d';x.beginPath();x.moveTo(xl,y0+bh+2);x.lineTo(xl-7,y0+bh+14);x.lineTo(xl+7,y0+bh+14);x.closePath();x.fill();}
+}
+function updP3(){
+  drawDisk();drawStrip();
+  if(S.p3.nx===null){$('#vVal').textContent='–';$('#dVal').textContent='–';$('#zVal').textContent='–';$('#shiftInfo').textContent='Choose a spot on the Sun.';return;}
+  const v=vAt(S.p3.nx,S.p3.ny),d=LNA*v/CLIGHT*1000,z=v/CLIGHT;
+  $('#vVal').textContent=(v>0?'+':'')+v.toFixed(2)+' km/s';$('#dVal').textContent=(d>0?'+':'')+d.toFixed(2)+' pm';
+  const mant=Math.abs(z)*1e6;$('#zVal').innerHTML=(z>0?'+':z<0?'−':'')+mant.toFixed(1)+' × 10<sup>−6</sup>';
+  let t;if(Math.abs(v)<0.05)t='<span class="gold">No shift:</span> this part of the Sun is not moving toward or away from us (right now).';
+  else if(v<0)t='<span style="color:#7ec8ff">Blueshift:</span> the line moved to a shorter wavelength. This gas is moving toward us.';
+  else t='<span style="color:#ff8a8a">Redshift:</span> the line moved to a longer wavelength. This gas is moving away from us.';
+  $('#shiftInfo').innerHTML=t;
+}
+const SLOTS=[['left','Left edge'],['center','Center'],['right','Right edge']];
+const kind=v=>Math.abs(v)<0.05?'none':v<0?'blue':'red';
+function recMeas(nx,ny){const sl=nx<-0.7?'left':nx>0.7?'right':Math.abs(nx)<0.15?'center':null;if(!sl)return;const v=vAt(nx,ny);S.p3.meas[sl]={v:v,d:LNA*v/CLIGHT*1000,z:v/CLIGHT};}
+function renderMeas(){
+  const sg=x=>(x>0?'+':'')+x;
+  $('#measB').innerHTML=SLOTS.map(([k,nm])=>{const m=S.p3.meas[k],c=S.p3.cls[k];
+    const sel='<select data-sl="'+k+'" aria-label="Your conclusion for the '+nm+'"><option value="">Choose...</option><option value="blue"'+(c==='blue'?' selected':'')+'>Blueshift (moving toward us)</option><option value="none"'+(c==='none'?' selected':'')+'>No shift</option><option value="red"'+(c==='red'?' selected':'')+'>Redshift (moving away from us)</option></select>';
+    const chk=!m?'':!c?'Choose a conclusion':kind(m.v)===c?'<span class="ok">\u2713 Matches</span>':'<span class="gold">Look again at the sign of the shift</span>';
+    return '<tr><td><strong>'+nm+'</strong></td>'+(m?'<td>'+sg(m.v.toFixed(2))+' km/s</td><td>'+sg(m.d.toFixed(2))+' pm</td><td>'+(m.z<0?'\u2212':'+')+(Math.abs(m.z)*1e6).toFixed(1)+' \u00d7 10<sup>\u22126</sup></td>':'<td colspan="3">Not measured yet</td>')+'<td>'+sel+'</td><td>'+chk+'</td></tr>';}).join('');
+  $$('#measB select').forEach(e=>e.addEventListener('change',()=>{S.p3.cls[e.dataset.sl]=e.value;renderMeas();updChecks();save();}));
+  const L=S.p3.meas.left,R=S.p3.meas.right;
+  $('#measSum').innerHTML=(L&&R)?'Compare the edges: the left edge shifted by '+sg(L.d.toFixed(2))+' pm and the right edge by '+sg(R.d.toFixed(2))+' pm. They are equal in size and opposite in direction, which is the signature of rotation.':'Measure the left edge and the right edge to compare them.';}
+function pickDisk(nx,ny){if(nx*nx+ny*ny>1)return;S.p3.nx=nx;S.p3.ny=ny;if(nx<-0.7)S.p3.left=true;else if(nx>0.7)S.p3.right=true;else if(Math.abs(nx)<0.15)S.p3.center=true;recMeas(nx,ny);updP3();renderMeas();updChecks();save();}
+
+/* ================= PART 4 ================= */
+const C4=cv('c4');
+function pois(l){if(l<=0)return 0;if(l>40){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.max(0,Math.round(l+Math.sqrt(l)*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)));}
+  const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+const BG0=1e7;
+function drawC4(){
+  const {x,w,h}=C4,m={l:176,r:24,t:16,b:50},X=v=>m.l+(v<1?0:(1+Math.log10(v))/10)*(w-m.l-m.r);
+  x.clearRect(0,0,w,h);x.fillStyle='#050912';x.fillRect(0,0,w,h);
+  const lab=['1','10','100','1K','10K','100K','1M','10M','100M','1B'];
+  x.font='14px "Segoe UI",Arial,sans-serif';x.textAlign='center';x.strokeStyle='#2a3f63';x.lineWidth=1;
+  for(let k=0;k<10;k++){const xx=m.l+(k+1)/10*(w-m.l-m.r);x.beginPath();x.moveTo(xx,m.t);x.lineTo(xx,h-m.b);x.stroke();x.fillStyle='#b8d0ef';x.fillText(lab[k],xx,h-m.b+18);}
+  x.fillStyle='#f0f4ff';x.font='15px "Segoe UI",Arial,sans-serif';x.fillText('events in the latest run (each step to the right is 10 times more)',(m.l+w-m.r)/2,h-12);
+  const r=S.p4.runs[S.p4.runs.length-1];
+  x.textAlign='right';x.font='bold 15px "Segoe UI",Arial,sans-serif';x.fillStyle='#ffd84d';x.fillText('Solar neutrinos',m.l-10,m.t+46);x.fillStyle='#ff8a8a';x.fillText('Background noise',m.l-10,m.t+104);
+  if(!r){x.fillStyle='#b8d0ef';x.textAlign='left';x.font='15px "Segoe UI",Arial,sans-serif';x.fillText('Run your detector to see results here.',m.l+10,m.t+76);return;}
+  [[r.sig,m.t+26,'#ffd84d'],[r.bg,m.t+84,'#ff6b6b']].forEach(a=>{const ww=Math.max(0,X(a[0])-m.l);x.fillStyle=a[2];x.fillRect(m.l,a[1],ww,36);x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(m.l,a[1],ww,36);
+    x.fillStyle='#fff';x.textAlign='left';x.font='bold 15px "Segoe UI",Arial,sans-serif';const t=fmt(a[0]);const tx=m.l+ww+8;x.fillText(t,Math.min(tx,w-m.r-60),a[1]+24);});
+}
+const SIGDAY=45; // solar neutrino events per day, all 3 types, 50,000 tons of water
+const setupKey=r=>r.mass+'|'+r.depth+'|'+(r.types||3);
+function distinct(){return new Set(S.p4.runs.map(setupKey)).size;}
+function typesTried(){return new Set(S.p4.runs.map(r=>r.types||3)).size;}
+const fx=n=>n===0?'0':n<10?parseFloat(n.toPrecision(2)).toString():fmt(Math.round(n));
+function updGoal(){
+  const mass=+$('#dMass').value,types=+$('#dTypes').value,perDay=SIGDAY*mass/50000;
+  $('#goal').innerHTML='<strong>What theory expects:</strong> for this much water, theory expects about <strong>'+fx(perDay)+' solar neutrinos per day</strong> (all three types together). <em>Why?</em> Scientists calculated how fast the Sun makes neutrinos (the recipe in Part A) and how likely a neutrino is to hit something in water. In 50,000 tons of water that works out to about 45 per day. Half as much water gives half as many, and ten days gives ten times as many. Your detector sees '+types+' of the 3 types.';}
+const GSIG=30,GNOI=10;
+const goalTxt=r=>{const a=r.sig>=GSIG,b=r.bg<=GNOI;return a&&b?'<span class="ok">Both goals</span>':a?'<span class="gold">Detection only (too noisy)</span>':b?'<span class="gold">Noise only (too few neutrinos)</span>':'<span class="bad">Neither</span>';};
+const bothMet=r=>r.sig>=GSIG&&r.bg<=GNOI;
+function updGoalStat(){const n=S.p4.runs.filter(bothMet).length,best=S.p4.runs.filter(bothMet).reduce((m,r)=>Math.min(m,r.mass),1e9);
+  $('#goalStat').innerHTML=n?'<span class="ok">Goals met in '+n+' run'+(n>1?'s':'')+'. The smallest tank that met both goals so far: '+fmt(best)+' tons.</span>':'<span class="gold">Not yet. Try changing the depth, the water, the days or the types of neutrinos.</span>';}
+function renderT4(){
+  const tb=$('#t4 tbody');tb.innerHTML='';
+  S.p4.runs.forEach(r=>{const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+fmt(r.mass)+'</td><td>'+fmt(r.depth)+'</td><td>'+(r.types||3)+'</td><td>'+r.days+'</td><td>'+fx(r.exp===undefined?SIGDAY*r.mass/50000*r.days:r.exp)+'</td><td>'+fmt(r.sig)+'</td><td>'+fmt(r.bg)+'</td><td>'+(r.clear?'<span class="ok">Yes</span>':'<span class="bad">No</span>')+'</td><td>'+goalTxt(r)+'</td>';tb.appendChild(tr);});updGoalStat();
+  const d=distinct();$('#dProg').innerHTML=d>=10?'<span class="ok">Different setups tried: '+d+' of 10. You have enough. Try more if you like.</span>':'<span class="gold">Different setups tried: '+d+' of 10. Change the water, the depth or the types of neutrinos between runs.</span>';}
+function runDet(days){
+  const mass=+$('#dMass').value,depth=+$('#dDepth').value,types=+$('#dTypes').value;
+  const exp=SIGDAY*(mass/50000)*days,sig=pois(exp*types/3),bg=pois((mass/50000)*BG0*Math.pow(10,-depth/250)*days);
+  const clear=sig>=10&&sig>=3*bg;S.p4.mass=$('#dMass').value;S.p4.depth=$('#dDepth').value;S.p4.types=$('#dTypes').value;
+  S.p4.runs.push({mass,depth,types,days,exp,sig,bg,clear});if(S.p4.runs.length>30)S.p4.runs.shift();if(clear)S.p4.clear=true;
+  let msg;
+  if(clear)msg='<span class="ok">Clear signal.</span> You caught '+fmt(sig)+' solar neutrinos and only '+fmt(bg)+' noise events, so the Sun\'s neutrinos stand out.';
+  else if(bg>sig)msg='<span class="bad">Too noisy.</span> The noise ('+fmt(bg)+') is bigger than the solar neutrino count ('+fmt(sig)+'). Something besides the Sun is making most of the flashes.';
+  else msg='<span class="gold">Not enough neutrinos yet.</span> You caught only '+fmt(sig)+'. Try a bigger detector or a longer run.';
+  if(exp>=10&&types<3&&sig>=0.5*exp*types/3)msg+=' <span class="gold">Theory expected about '+fx(exp)+', but you counted only '+fmt(sig)+'. Your detector sees '+types+' of the 3 types, so it misses the neutrinos that changed type. This is the "missing neutrino" mystery.</span>';
+  else if(exp>=10&&types===3&&Math.abs(sig-exp)<=0.3*exp)msg+=' <span class="ok">Theory expected about '+fx(exp)+' and you counted '+fmt(sig)+'. Seeing all 3 types, nothing is missing.</span>';
+  msg+=bothMet({sig,bg})?' <span class="ok">Both goals met: at least '+GSIG+' neutrinos and '+GNOI+' or fewer noise events.</span>':' <span class="gold">Goals: '+GSIG+' or more neutrinos ('+(sig>=GSIG?'met':'not yet')+') and '+GNOI+' or fewer noise events ('+(bg<=GNOI?'met':'not yet')+').</span>';
+  if(bothMet({sig,bg}))S.p4.goal=true;
+  $('#dLive').innerHTML=msg;renderT4();drawC4();updChecks();save();}
+function updFr(){
+  const f=+$('#fr').value;S.p4.fr=f;const model=150*(1-f/100);
+  $('#frVal').textContent=f+'%';$('#frModelLab').textContent='Your model: '+Math.round(model)+' events';$('#frModel').style.width=(model/150*100)+'%';
+  if(Math.abs(model-50)<=5){S.p4.match=true;$('#frLive').innerHTML='<span class="ok">Match! About two thirds of the neutrinos changed type, and the old detector could not see them.</span>';}
+  else if(model>50)$('#frLive').innerHTML='<span class="gold">Your model predicts more events than the detector counted. More neutrinos must have changed type.</span>';
+  else $('#frLive').innerHTML='<span class="gold">Your model predicts fewer events than the detector counted. Fewer neutrinos must have changed type.</span>';
+  updChecks();save();}
+
+/* ---- recipe ---- */
+const NM={p:'Proton',d:'Deuterium',h3:'Helium-3',h4:'Helium-4',pos:'Positron',nu:'Neutrino',g:'Gamma ray'};
+const PCOL={p:'#ffd84d',d:'#ff9d4d',h3:'#7ec8ff',h4:'#3ddc84',pos:'#ff7ac8',nu:'#ffffff',g:'#c6a8ff'};
+const HV={p:1,d:2,h3:3,h4:4,pos:0,nu:0,g:0},CH={p:1,d:1,h3:2,h4:2,pos:1,nu:0,g:0};
+const STEP1={mult:2,rep:' In the Sun this step happens two times, because Step 3 needs two helium-3. We counted the second time for you, so this step made 2 deuterium, 2 positrons and 2 neutrinos in all.',need:{p:2},make:{d:1,pos:1,nu:1},why:'One of the protons turns into a neutron and sticks to the other proton. The positive charge of the proton that changed has to go somewhere, so it leaves as the positron. The neutrino carries away a little energy.',hint:'Count what you started with. 2 protons hold 2 heavy particles and 2 units of charge. Deuterium holds both heavy particles but only 1 unit of charge, so the positron carries the other unit of charge. A positron always comes with a neutrino.',log:'2 protons became 1 deuterium + 1 positron + 1 neutrino.'};
+const STEP2={mult:2,rep:' In the Sun this step also happens two times, once for each helium-3. We counted the second time for you, so this step made 2 helium-3 and 2 gamma rays in all.',need:{d:1,p:1},make:{h3:1,g:1},why:'The deuterium catches another proton and sticks to it. The extra energy leaves as a gamma ray, a flash of high-energy light.',hint:'Deuterium holds 2 heavy particles and a proton holds 1, so 3 go in. Helium-3 holds all 3. Gamma rays carry no heavy particles and no charge, so they only carry away energy.',log:'1 deuterium + 1 proton became 1 helium-3 + 1 gamma ray.'};
+const STEP3={mult:1,rep:'',need:{h3:2},make:{h4:1,p:2},why:'The two helium-3 fuse together. Helium-4 can only hold 4 heavy particles, so the 2 extra ones fly off as protons and go back into the pot.',hint:'Two helium-3 hold 6 heavy particles and 4 units of charge. Helium-4 holds 4 heavy particles and 2 units of charge. The leftovers are 2 heavy particles and 2 units of charge, which is exactly 2 protons.',log:'2 helium-3 became 1 helium-4 + 2 protons.'};
+const lst=o=>Object.entries(o).map(([k,v])=>v+' '+NM[k].toLowerCase()+(v>1&&'p pos nu g'.split(' ').includes(k)?'s':'')).join(', ');
+const RXN=[STEP1,STEP2,STEP3];
+const STT=[['Step 1','2 protons make deuterium + a positron + a neutrino'],['Step 2','Deuterium + proton make helium-3 + a gamma ray'],['Step 3','2 helium-3 make helium-4 + 2 protons']];
+function stepper(n){return '<div class="stepper" aria-label="Progress through the 3 steps">'+STT.map((t,i)=>{const full=i<n,cur=i===n;
+  return '<div class="stp'+(full?' fin':cur?' cur':'')+'"><b>'+t[0]+(full?' \u2713':'')+'</b><span>'+t[1]+'</span><em>'+(full?'done':cur?'you are here':'coming up')+'</em></div>';}).join('<div class="stpa" aria-hidden="true">\u2192</div>')+'</div>';}
+let zin=[],zout=[],selP=null,rxNote='',showHint=0;
+const cnt=a=>{const o={};a.forEach(k=>o[k]=(o[k]||0)+1);return o;};
+const eqc=(a,b)=>{const ks=new Set(Object.keys(a).concat(Object.keys(b)));for(const k of ks)if((a[k]||0)!==(b[k]||0))return false;return true;};
+const hsum=a=>a.reduce((t,k)=>t+HV[k],0),qsum=a=>a.reduce((t,k)=>t+CH[k],0);
+const zchip=(k,z,i)=>'<button class="pchip" style="background:'+PCOL[k]+'" draggable="true" data-rm="'+z+':'+i+'" aria-label="Take '+NM[k]+' out of the box" title="Tap to take it out">'+NM[k]+' \u2715</button>';
+const chip=(k,extra)=>'<button class="pchip" style="background:'+PCOL[k]+'" '+extra+'>'+NM[k]+'</button>';
+function renderRx(){
+  const r=S.p4.rx;
+  let html=stepper(r.n);
+  for(let i=0;i<Math.min(r.n,r.log.length);i++)html+='<div class="rxdone">\u2713 Step '+(i+1)+': '+r.log[i]+'</div>';
+  if(r.n<RXN.length){
+    const st=RXN[r.n];
+    html+='<div class="rxcard"><h4>'+STT[r.n][0]+' of 3: '+STT[r.n][1]+'</h4><p>'+st.why+'</p>'
+     +'<div class="rxzones"><div class="zone" data-z="in" role="group" aria-label="Goes in"><h5>Goes IN to the reaction</h5>'+zin.map((k,i)=>zchip(k,'in',i)).join('')+'<div><button class="alt zbtn" data-add="in">Put the selected particle here</button></div></div>'
+     +'<div class="rxarrow" aria-hidden="true">\u2192</div>'
+     +'<div class="zone" data-z="out" role="group" aria-label="Comes out"><h5>Comes OUT of the reaction</h5>'+zout.map((k,i)=>zchip(k,'out',i)).join('')+'<div><button class="alt zbtn" data-add="out">Put the selected particle here</button></div></div></div>'
+     +'<p class="rxfb" id="rxFb" aria-live="polite">'+rxNote+'</p><p class="note" id="rxBal">'+((zin.length&&zout.length)?'Heavy particles: in '+hsum(zin)+', out '+hsum(zout)+'. Electric charge: in '+qsum(zin)+', out '+qsum(zout)+'.':'Heavy particles and electric charge must match on both sides.')+'</p>'
+     +'<p style="margin:6px 0 2px"><strong>Particles</strong> (drag one into a box, or tap it to select it):</p><div class="tray" role="group" aria-label="Particles">'+Object.keys(NM).map(k=>chip(k,'draggable="true" data-k="'+k+'" aria-pressed="'+(selP===k?'true':'false')+'"')).join('')+'</div>'
+     +'<div class="elrow"><button class="alt" id="rxClear">Clear both boxes</button><button class="alt" id="rxHint">'+(showHint===0?'Show a hint':showHint===1?'Show the answer':'Hide the hints')+'</button></div>'+(showHint>=1?'<p class="gold" style="margin:8px 0 0">Hint: '+st.hint+'</p>':'')+(showHint>=2?'<p class="ok" style="margin:6px 0 0"><strong>Answer:</strong> IN: '+lst(st.need)+'. OUT: '+lst(st.make)+'.</p>':'')+'</div>';
+  }
+  $('#rxSteps').innerHTML=html;
+  $$('.pchip[data-k]').forEach(c=>{c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.k);e.dataTransfer.effectAllowed='copy';});
+    c.addEventListener('click',()=>{selP=c.dataset.k;rxNote='';renderRx();});});
+  $$('.zone').forEach(z=>{z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');});z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const k=e.dataTransfer.getData('text/plain');if(k.indexOf('rm:')===0){e.stopPropagation();return;}if(NM[k])addTo(z.dataset.z,k);});});
+  $$('.pchip[data-rm]').forEach(c=>c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','rm:'+c.dataset.rm);e.dataTransfer.effectAllowed='move';}));
+  $$('.rxcard').forEach(c=>{c.addEventListener('dragover',e=>e.preventDefault());c.addEventListener('drop',e=>{e.preventDefault();const k=e.dataTransfer.getData('text/plain');if(k.indexOf('rm:')===0){const p=k.split(':');(p[1]==='in'?zin:zout).splice(+p[2],1);evalRx();}});});
+  const cl=$('#rxClear');if(cl)cl.addEventListener('click',()=>{zin=[];zout=[];rxNote='';renderRx();});
+  $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{if(!selP){rxNote='<span class="gold">First tap a particle in the list, then tap the box.</span>';renderRx();return;}addTo(b.dataset.add,selP);}));
+  $$('[data-rm]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.rm.split(':');(p[0]==='in'?zin:zout).splice(+p[1],1);evalRx();}));
+  const hb=$('#rxHint');if(hb)hb.addEventListener('click',()=>{showHint=(showHint+1)%3;renderRx();});
+  let msg='';
+  if(r.h4>=1&&r.n>=RXN.length)msg='<span class="ok">You made helium-4! The recipe ran fusion Step 1 two times, so '+r.nu+' neutrinos were released.</span>';
+  $('#rxMsg').innerHTML=msg;$('#sunScale').hidden=!S.p4.he;}
+function addTo(zone,k){const arr=zone==='in'?zin:zout;if(arr.length>=5){rxNote='<span class="gold">That box is full. Tap a particle in it to take it back out.</span>';renderRx();return;}arr.push(k);evalRx();}
+function evalRx(){
+  const r=S.p4.rx;if(r.n>=RXN.length){renderRx();return;}const st=RXN[r.n],cin=cnt(zin),cout=cnt(zout);rxNote='';
+  if(zin.length&&zout.length){
+    if(eqc(cin,st.need)&&eqc(cout,st.make)){
+      const ok=Object.entries(st.need).every(([k,v])=>r[k]>=v*st.mult);
+      if(!ok){rxNote='<span class="bad">You do not have enough of those particles right now. Press Start over and try again.</span>';renderRx();return;}
+      Object.entries(st.need).forEach(([k,v])=>r[k]-=v*st.mult);Object.entries(st.make).forEach(([k,v])=>r[k]+=v*st.mult);r.log.push(st.log+st.rep);r.n++;
+      zin=[];zout=[];selP=null;showHint=0;if(r.h4>=1)S.p4.he=true;renderRx();updDetLock();updChecks();save();return;}
+    if(hsum(zin)!==hsum(zout)||qsum(zin)!==qsum(zout))rxNote='<span class="gold">Not balanced yet. Compare the IN box and the OUT box: heavy particles IN = '+hsum(zin)+', OUT = '+hsum(zout)+'. Electric charge IN = '+qsum(zin)+', OUT = '+qsum(zout)+'. Each pair of numbers must match.'+(hsum(zin)===hsum(zout)&&qsum(zin)>qsum(zout)?' Your OUT box is missing '+(qsum(zin)-qsum(zout))+' unit of positive charge but no heavy particles. Which particle is that?':'')+'</span>';
+    else if(!eqc(cin,st.need))rxNote='<span class="gold">The numbers balance, but check what goes IN. Re-read what the reaction starts with.</span>';
+    else rxNote='<span class="gold">The numbers balance, but the description says '+Object.values(st.make).reduce((a,b)=>a+b,0)+' things come OUT and you have '+zout.length+'. Some particles, like neutrinos and gamma rays, have no heavy particles and no charge, so the numbers cannot show them. Re-read the description for what else flies out.</span>';}
+  renderRx();}
+function updDetLock(){const ok=!!S.p4.he;$('#detBox').classList.toggle('locked',!ok);$$('#detBox select, #detBox button').forEach(e=>e.disabled=!ok);
+  $('#detLock').textContent=ok?'':'Make one helium-4 in Part A to unlock the detector.';}
+/* ---- detector diagram ---- */
+const DG=cv('c4d');
+function drawDiag(){
+  const {x,w,h}=DG,mass=+$('#dMass').value,depth=+$('#dDepth').value,gy=130;
+  x.clearRect(0,0,w,h);x.fillStyle='#0b1b3a';x.fillRect(0,0,w,gy);
+  x.fillStyle='#5a4636';x.fillRect(0,gy,w,h-gy);
+  x.strokeStyle='#6d5844';x.lineWidth=2;for(let k=1;k<6;k++){const yy=gy+k*(h-gy)/6;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy+(k%2?6:-6));x.stroke();}
+  x.fillStyle='#3f8f3f';x.fillRect(0,gy-4,w,6);
+  x.fillStyle='#ffd84d';x.beginPath();x.arc(54,56,24,0,7);x.fill();x.fillStyle='#fff';x.font='bold 14px "Segoe UI",Arial,sans-serif';x.textAlign='center';x.fillText('Sun',54,gy-18);
+  const sc=0.45+0.55*Math.log10(mass)/Math.log10(50000),tw=190*sc,th=100*sc,tx=w/2-tw/2+70;
+  const ty=depth===0?gy-th-4:gy+14+depth/2000*(h-gy-th-34);
+  // cosmic rays
+  for(let i=0;i<12;i++){const cx=tx+(i+0.5)/12*tw,di=100+i*150,stopY=gy+di/2000*(h-gy-th-34),reach=depth<di;
+    const endY=reach?ty:stopY;x.strokeStyle='#ff6b6b';x.lineWidth=2;x.beginPath();x.moveTo(cx,0);x.lineTo(cx,endY);x.stroke();
+    if(!reach&&depth>0){x.beginPath();x.moveTo(cx-5,endY-5);x.lineTo(cx+5,endY+5);x.moveTo(cx+5,endY-5);x.lineTo(cx-5,endY+5);x.stroke();}
+    else{x.fillStyle='#ff6b6b';x.beginPath();x.arc(cx,endY,4,0,7);x.fill();}}
+  // tank
+  x.fillStyle='#1c5fa8';x.fillRect(tx,ty,tw,th);x.lineWidth=4;x.strokeStyle='#fff';x.strokeRect(tx,ty,tw,th);
+  x.fillStyle='#c6ff6b';const step=16;
+  for(let px=tx+8;px<tx+tw;px+=step){x.beginPath();x.arc(px,ty+6,3.2,0,7);x.fill();x.beginPath();x.arc(px,ty+th-6,3.2,0,7);x.fill();}
+  for(let py=ty+20;py<ty+th-10;py+=step){x.beginPath();x.arc(tx+6,py,3.2,0,7);x.fill();x.beginPath();x.arc(tx+tw-6,py,3.2,0,7);x.fill();}
+  // neutrinos: electron type (gold) leave the Sun; some change type on the way
+  const NC=['#ffd84d','#7ee0ff','#ff7ac8'],types=+$('#dTypes').value;
+  for(let j=0;j<6;j++){const col=NC[j%3],tx2=tx+tw*(j+0.5)/6,ty2=ty+th/2,dx=tx2-54,dy=ty2-56,k=(h-56)/dy,ex=54+dx*k,ey=h-2;
+    const g=x.createLinearGradient(74,64,ex,ey);g.addColorStop(0,'#ffd84d');g.addColorStop(0.28,'#ffd84d');g.addColorStop(0.42,col);g.addColorStop(1,col);
+    x.strokeStyle=g;x.fillStyle=col;x.lineWidth=2.5;x.setLineDash(j%2?[10,6]:[]);x.beginPath();x.moveTo(74,64);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);
+    const a2=Math.atan2(ey-56,ex-54);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-12*Math.cos(a2-0.4),ey-12*Math.sin(a2-0.4));x.lineTo(ex-12*Math.cos(a2+0.4),ey-12*Math.sin(a2+0.4));x.closePath();x.fill();}
+  // flashes: one per type the detector can see
+  for(let t=0;t<types;t++){const fx2=tx+tw*(0.3+0.2*t),fy2=ty+th*(t%2?0.65:0.4);x.strokeStyle=NC[t];x.lineWidth=3;for(let q=0;q<8;q++){x.beginPath();x.moveTo(fx2+Math.cos(q*Math.PI/4)*4,fy2+Math.sin(q*Math.PI/4)*4);x.lineTo(fx2+Math.cos(q*Math.PI/4)*13,fy2+Math.sin(q*Math.PI/4)*13);x.stroke();}x.fillStyle='#fff';x.beginPath();x.arc(fx2,fy2,3,0,7);x.fill();}
+  // labels
+  const pill=(t,px,py,c)=>{x.font='bold 14px "Segoe UI",Arial,sans-serif';const tw2=x.measureText(t).width+14;x.fillStyle='rgba(0,0,0,0.78)';x.fillRect(px,py-16,tw2,24);x.fillStyle=c;x.textAlign='left';x.fillText(t,px+7,py+1);};
+  pill('Cosmic rays (noise)',w-190,20,'#ff8a8a');
+  pill('Neutrino types:',10,h-14,'#ffffff');pill('Electron',172,h-14,'#ffd84d');pill('Muon',252,h-14,'#7ee0ff');pill('Tau',318,h-14,'#ff7ac8');
+  pill('Water tank + light sensors',Math.min(tx+tw+10,w-215),ty+th/2+5,'#ffffff');
+  pill(depth===0?'On the surface':fmt(depth)+' m of rock above',10,gy+26,'#ffffff');
+  pill('Flash = a neutrino detected',Math.min(tx+tw+10,w-225),ty+th/2+34,'#fff');
+}
+/* ---- lab report ---- */
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function buildReport(){
+  const nm=($('#rName').value||'').trim(),d=new Date().toLocaleDateString(),p4=S.p4,rx=p4.rx,yn=b=>b?'Yes':'No';
+  const T=S.p1.T,lp=2.898e6/T,on=ELS.filter(E=>S.p2.els[E.k]);
+  const all=ABS.concat(EMI).map(L=>L.w);
+  let spot='No spot chosen yet.';if(S.p3.nx!==null){const v=DR*S.p3.nx,dl=LNA*v/CLIGHT*1000;spot='Last spot chosen: line-of-sight speed '+(v>0?'+':'')+v.toFixed(2)+' km/s, shift '+(dl>0?'+':'')+dl.toFixed(2)+' pm ('+(Math.abs(v)<0.05?'no shift':v<0?'blueshift, moving toward us':'redshift, moving away from us')+').';}
+  const rows=p4.runs.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.mass)+'</td><td>'+fmt(r.depth)+'</td><td>'+(r.types||3)+'</td><td>'+r.days+'</td><td>'+fx(r.exp===undefined?SIGDAY*r.mass/50000*r.days:r.exp)+'</td><td>'+fmt(r.sig)+'</td><td>'+fmt(r.bg)+'</td><td>'+yn(r.clear)+'</td><td>'+(bothMet(r)?'Both goals':r.sig>=GSIG?'Detection only':r.bg<=GNOI?'Noise only':'Neither')+'</td></tr>').join('');
+  $('#report').innerHTML='<h1>Reading the Sun\'s Light: Lab Results</h1><p><strong>Name:</strong> '+esc(nm||'(not entered)')+' &nbsp;&nbsp; <strong>Date:</strong> '+esc(d)+'</p>'
+  +'<h2>Part 1: Take the Sun\'s temperature</h2><p>Last temperature setting: '+fmt(T)+' K, with a peak at '+Math.round(lp)+' nm ('+region(lp)+').</p><p>Matched the measured sunlight: '+yn(S.p1.matched)+'. Looked at a hotter and a cooler star: '+yn(S.p1.hot&&S.p1.cool)+'. Opened the core calculation: '+yn(S.p1.core)+'.</p>'
+  +'<h2>Part 2: What is the Sun made of?</h2><table><thead><tr><th>Element</th><th>My decision</th></tr></thead><tbody>'+ELS.map(E=>{const mm=elMatch(E),o=S.p2.obs[E.k];return '<tr><td>'+esc(E.name)+'</td><td>'+(o==='yes'?'Visible in the Sun':o==='no'?'Not visible':'(not decided)')+'</td></tr>';}).join('')+'</tbody></table>'
+  +'<h2>Part 3: Is the Sun spinning or stationary?</h2><p>Sodium line at 589.0 nm measured at three places on the Sun.</p><table><thead><tr><th>Position</th><th>Speed (km/s)</th><th>Shift (pm)</th><th>Redshift z</th><th>My conclusion</th></tr></thead><tbody>'+SLOTS.map(([k,nm])=>{const m=S.p3.meas[k],c=S.p3.cls[k];return '<tr><td>'+nm+'</td>'+(m?'<td>'+(m.v>0?'+':'')+m.v.toFixed(2)+'</td><td>'+(m.d>0?'+':'')+m.d.toFixed(2)+'</td><td>'+(m.z*1e6).toFixed(1)+' \u00d7 10<sup>\u22126</sup></td>':'<td colspan="3">(not measured)</td>')+'<td>'+(c==='blue'?'Blueshift (toward us)':c==='red'?'Redshift (away from us)':c==='none'?'No shift':'(not chosen)')+'</td></tr>';}).join('')+'</tbody></table>'
+  +'<h2>Part 4: Catch a neutrino</h2><p>Made helium-4 in the fusion recipe: '+yn(p4.he)+'. Neutrinos released: '+rx.nu+'.</p>'+(rx.log.length?'<ol>'+rx.log.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'')
+  +'<p>Goals: at least '+GSIG+' solar neutrinos and '+GNOI+' or fewer noise events in one run. Met both goals: '+yn(p4.goal)+'.</p><p>Different detector setups tried: '+distinct()+' (goal: 10). Types of neutrinos tried: '+typesTried()+' of 3.</p>'
+  +'<table><thead><tr><th>Run</th><th>Water (tons)</th><th>Depth (m)</th><th>Types detected</th><th>Days</th><th>Expected by theory</th><th>Solar neutrinos counted</th><th>Background noise</th><th>Clear signal?</th><th>Goals met</th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">No detector runs yet.</td></tr>')+'</tbody></table>'
+  +'<p>Missing-neutrino model: '+p4.fr+'% changed type. Matched the old detector\'s measurement: '+yn(p4.match)+'.</p>';}
+/* ---- build a real PDF in the browser (no libraries) ---- */
+function makePDF(){
+  const root=$('#report'),PW=612,PH=792,M=54,CW=PW-2*M;
+  const clean=t=>String(t).replace(/\u00d7/g,'x').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u2019\u2018]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2713/g,'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim().replace(/[^\x20-\x7e]/g,'').replace(/x 10-(\d)/g,'x 10^-$1');
+  const esc2=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pages=[];let cur=null,y=0;
+  const np=()=>{cur=[];pages.push(cur);y=M;};np();
+  const need=h=>{if(y+h>PH-M)np();};
+  const wid=(t,sz,b)=>t.length*sz*(b?0.56:0.52);
+  const wrap=(t,sz,w,b)=>{const out=[];let line='';t.split(' ').forEach(wd=>{const tr=line?line+' '+wd:wd;if(wid(tr,sz,b)>w&&line){out.push(line);line=wd;}else line=tr;});if(line)out.push(line);return out.length?out:[''];};
+  const txt=(t,x,yy,sz,b)=>cur.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+x.toFixed(1)+' '+(PH-yy).toFixed(1)+' Td ('+esc2(t)+') Tj ET');
+  const rect=(x,yy,w,h,fill)=>cur.push((fill?'0.87 g '+x.toFixed(1)+' '+(PH-yy-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f 0 g ':'')+'0.5 w '+x.toFixed(1)+' '+(PH-yy-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re S');
+  const para=(t,sz,b,ind,gap)=>{wrap(t,sz,CW-ind,b).forEach(l=>{need(sz+3);txt(l,M+ind,y+sz,sz,b);y+=sz+3;});y+=gap;};
+  Array.from(root.children).forEach(el=>{
+    const tag=el.tagName;
+    if(tag==='H1'){para(clean(el.textContent),18,true,0,6);}
+    else if(tag==='H2'){y+=6;need(30);para(clean(el.textContent),13,true,0,1);cur.push('1 w '+M+' '+(PH-y).toFixed(1)+' m '+(PW-M)+' '+(PH-y).toFixed(1)+' l S');y+=5;}
+    else if(tag==='P'){para(clean(el.textContent),10.5,false,0,3);}
+    else if(tag==='UL'||tag==='OL'){Array.from(el.children).forEach((li,i)=>para((tag==='OL'?(i+1)+'. ':'- ')+clean(li.textContent),10.5,false,12,1));y+=3;}
+    else if(tag==='TABLE'){
+      const rows=Array.from(el.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(c=>({t:clean(c.textContent),h:c.tagName==='TH',span:+c.getAttribute('colspan')||1})));
+      const nc=Math.max.apply(null,rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
+      const mx=Array(nc).fill(4);rows.forEach(r=>{let ci=0;r.forEach(c=>{if(c.span===1)mx[ci]=Math.max(mx[ci],Math.min(28,Math.max.apply(null,c.t.split(' ').map(w=>w.length).concat([c.t.length/3]))));ci+=c.span;});});
+      const tot=mx.reduce((a,b)=>a+b,0),cw=mx.map(m=>m/tot*CW),sz=8.5;
+      rows.forEach(r=>{let ci=0;const cells=r.map(c=>{let w=0;for(let k=0;k<c.span;k++)w+=cw[ci+k];const o={x:M+cw.slice(0,ci).reduce((a,b)=>a+b,0),w:w,c:c,l:wrap(c.t,sz,w-6,c.h)};ci+=c.span;return o;});
+        const h=Math.max.apply(null,cells.map(c=>c.l.length))*(sz+2.5)+6;need(h);
+        cells.forEach(c=>{rect(c.x,y,c.w,h,c.c.h);c.l.forEach((l,i)=>txt(l,c.x+3,y+3+sz+i*(sz+2.5)-1,sz,c.c.h));});y+=h;});
+      y+=8;}
+  });
+  const objs=[];const add=t=>{objs.push(t);return objs.length;};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];pages.forEach(p=>{const body=p.join('\n'),ci=add('<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream'),pi=add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+ci+' 0 R >>');kids.push(pi+' 0 R');});
+  objs[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
+  let out='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return new Blob([u],{type:'application/pdf'});}
+$('#rBtn').addEventListener('click',()=>{
+  buildReport();const st=$('#rStat');
+  const names=['Part 1 (Temperature)','Part 2 (What is it made of?)','Part 3 (Spin)','Part 4 (Neutrinos)'];
+  const todo=names.filter((n,i)=>!$('#n'+(i+1)).classList.contains('done'));
+  if(distinct()<10&&todo.indexOf(names[3])<0)todo.push(names[3]);
+  const nm=($('#rName').value||'').trim();
+  try{
+    const blob=makePDF(),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='Lab-Results-Reading-the-Suns-Light'+(nm?'-'+nm.replace(/[^A-Za-z0-9]+/g,'-'):'')+'.pdf';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),4000);
+    st.innerHTML=(todo.length?'<span class="bad">Your PDF was downloaded, but you have not finished the activity yet. Still to finish: '+todo.join(', ')+'. You will not get full credit until you complete every part. Finish those parts, then save your PDF again and upload the new one.</span>':'<span class="ok">Your PDF was downloaded to your computer. Upload it to Canvas.</span>');
+  }catch(e){st.innerHTML='<span class="bad">The PDF could not be created in this browser. Try again in Chrome, Edge or Safari.</span>';}});
+window.addEventListener('beforeprint',buildReport);
+/* ---------- checks ---------- */
+function setOK(id,c){const e=document.getElementById(id);if(e)e.classList.toggle('ok',!!c);return !!c;}
+function updChecks(){
+  const a=setOK('ck1a',S.p1.matched),b=setOK('ck1b',S.p1.hot&&S.p1.cool),c=setOK('ck1c',S.p1.core);
+  const e=S.p2.els;const d1=setOK('ck2a',e.H),d2=setOK('ck2b',e.Na),d3=setOK('ck2c',e.He),d5=setOK('ck2e',e.Ne||e.Hg||e.Ar),d6=setOK('ck2f',ELS.every(E=>S.p2.obs[E.k]));
+  const f1=setOK('ck3a',S.p3.left&&S.p3.right),f2=setOK('ck3b',S.p3.center),f3=setOK('ck3c',SLOTS.every(([k])=>S.p3.meas[k]&&S.p3.cls[k]));
+  $('#n1').classList.toggle('done',a&&b&&c);$('#n2').classList.toggle('done',d1&&d2&&d3&&d5&&d6);$('#n3').classList.toggle('done',f1&&f2&&f3);
+  setOK('ck4h',S.p4.he);setOK('ck4a',distinct()>=10);setOK('ck4t',typesTried()>=3);setOK('ck4b',S.p4.clear);setOK('ck4g',S.p4.goal);setOK('ck4c',S.p4.match);$('#n4').classList.toggle('done',!!(S.p4.he&&distinct()>=10&&typesTried()>=3&&S.p4.clear&&S.p4.goal&&S.p4.match));}
+
+/* ---------- init ---------- */
+initStorage();
+let armed=false;$('#resetBtn').addEventListener('click',function(){
+  if(!armed){armed=true;this.textContent='Click again to erase your data';setTimeout(()=>{armed=false;this.textContent='Clear my data and start over';},5000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}location.reload();});
+// part 1
+$('#T').value=S.p1.T;$('#T').addEventListener('input',updP1);
+$$('[data-temp]').forEach(b=>b.addEventListener('click',()=>{$('#T').value=b.dataset.temp;updP1();}));
+$('#coreBtn').addEventListener('click',()=>{$('#corePanel').hidden=false;S.p1.core=true;updChecks();save();});
+if(S.p1.core)$('#corePanel').hidden=false;
+// part 2
+buildElBtns();[A,B].forEach(o=>o.c.addEventListener('click',ev=>lineClick(o,ev)));
+// part 3
+D.c.addEventListener('click',ev=>{const p=pos(D,ev),R=152;pickDisk((p.x-D.w/2)/R,(p.y-D.h/2)/R);});
+$$('[data-nx]').forEach(b=>b.addEventListener('click',()=>pickDisk(+b.dataset.nx,0)));
+// part 4
+$('#rxReset').addEventListener('click',()=>{S.p4.rx={p:6,d:0,h3:0,h4:0,pos:0,nu:0,g:0,log:[],n:0,v:2};zin=[];zout=[];selP=null;showHint=0;rxNote='';renderRx();updChecks();save();});
+$('#dTypes').value=S.p4.types;
+const onSel=()=>{drawDiag();updGoal();};['#dMass','#dDepth','#dTypes'].forEach(q=>$(q).addEventListener('change',onSel));
+renderRx();updDetLock();drawDiag();updGoal();
+$('#dMass').value=S.p4.mass;$('#dDepth').value=S.p4.depth;
+$$('[data-days]').forEach(b=>b.addEventListener('click',()=>runDet(+b.dataset.days)));
+$('#dClear').addEventListener('click',()=>{S.p4.runs=[];$('#dLive').textContent='Pick a size, a depth and the types of neutrinos, then run your detector.';renderT4();drawC4();updChecks();save();});
+$('#fr').value=S.p4.fr;$('#fr').addEventListener('input',updFr);
+renderT4();drawC4();updFr();
+updP1();redrawP2();updP3();renderMeas();updChecks();
+})();
+</script>
+</body>
+</html>
